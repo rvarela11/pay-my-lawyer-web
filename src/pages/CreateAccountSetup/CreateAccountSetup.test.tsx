@@ -214,11 +214,6 @@ describe('CreateAccountSetup', () => {
       'Cards and ACH Short application. No ID documents needed.',
     );
     expect(
-      screen.getByRole('radio', { name: 'Dwolla' }),
-    ).toHaveAccessibleDescription(
-      'Bank transfers Needs ownership details, an ID for each owner and a linked bank account.',
-    );
-    expect(
       screen.getByRole('radio', { name: 'Set up payments later' }),
     ).toHaveAccessibleDescription(
       'Create your portal now and add payments later.',
@@ -287,10 +282,10 @@ describe('CreateAccountSetup', () => {
     );
   });
 
-  it('walks every Dwolla screen in order', async () => {
+  it('walks every Usio screen in order', async () => {
     const { user } = renderWizard();
 
-    await chooseProvider(user, 'Dwolla');
+    await chooseProvider(user, 'Usio');
     await heading('Business details');
     await fillBusiness(user);
     await clickNext(user);
@@ -316,7 +311,8 @@ describe('CreateAccountSetup', () => {
     expect(await heading(PROVIDER_HEADING)).toBeInTheDocument();
   });
 
-  describe.each(['Usio', 'Dwolla'])('%s business details', (provider) => {
+  describe('Usio business details', () => {
+    const provider = 'Usio';
     const toBusiness = async () => {
       const wizard = renderWizard();
 
@@ -531,10 +527,9 @@ describe('CreateAccountSetup', () => {
     });
   });
 
-  describe.each([
-    ['Usio', 'Beneficial owners'],
-    ['Dwolla', 'Beneficial owners'],
-  ])('%s about you', (provider, nextHeading) => {
+  describe('Usio about you', () => {
+    const provider = 'Usio';
+    const nextHeading = 'Beneficial owners';
     const toAbout = async () => {
       const wizard = renderWizard();
 
@@ -755,14 +750,16 @@ describe('CreateAccountSetup', () => {
       expect(await heading(nextHeading)).toBeInTheDocument();
     });
 
-    it('keeps your answers when you switch provider', async () => {
+    it('keeps your answers after trying Set up payments later', async () => {
       const { user } = await toAbout();
-      const other = provider === 'Usio' ? 'Dwolla' : 'Usio';
 
       await clickBack(user);
       await heading('Business details');
       await clickBack(user);
-      await chooseProvider(user, other);
+      await chooseProvider(user, 'Set up payments later');
+      await heading('Portal');
+      await clickBack(user);
+      await chooseProvider(user, provider);
       await heading('Business details');
 
       expect(screen.getByLabelText('Legal business name')).toHaveValue(
@@ -771,10 +768,9 @@ describe('CreateAccountSetup', () => {
     });
   });
 
-  describe.each([
-    ['Usio', 'Review & submit'],
-    ['Dwolla', 'Review & submit'],
-  ])('%s beneficial owners', (provider, nextHeading) => {
+  describe('Usio beneficial owners', () => {
+    const provider = 'Usio';
+    const nextHeading = 'Review & submit';
     // Walks to the owners screen with the applicant owning 60%.
     const toOwners = async () => {
       const wizard = renderWizard();
@@ -1134,10 +1130,9 @@ describe('CreateAccountSetup', () => {
     });
   });
 
-  describe.each([
-    ['Usio', PROVIDER_IDS.usio],
-    ['Dwolla', PROVIDER_IDS.dwolla],
-  ] as const)('%s review', (provider, providerId) => {
+  describe('Usio review', () => {
+    const provider = 'Usio';
+    const providerId = PROVIDER_IDS.usio;
     // The screen Submit application opens (Portal).
     const order = getScreenOrder(providerId);
     const afterReview =
@@ -1543,10 +1538,7 @@ describe('CreateAccountSetup', () => {
       ['Usio', 'About you', 'Step 1 of 4'],
       ['Usio', 'Beneficial owners', 'Step 2 of 4'],
       ['Usio', 'Review & submit', 'Step 3 of 4'],
-      ['Dwolla', 'About you', 'Step 1 of 4'],
-      ['Dwolla', 'Beneficial owners', 'Step 2 of 4'],
-      ['Dwolla', 'Review & submit', 'Step 3 of 4'],
-      ['Dwolla', 'Portal', 'Step 4 of 4'],
+      ['Usio', 'Portal', 'Step 4 of 4'],
     ])('%s on %s shows "%s"', async (provider, target, text) => {
       const { user } = renderWizard();
 
@@ -1633,7 +1625,10 @@ describe('CreateAccountSetup', () => {
       await act(() => router.navigate(-1));
       await heading('Business details');
       await act(() => router.navigate(-1));
-      await chooseProvider(user, 'Dwolla');
+      await chooseProvider(user, 'Set up payments later');
+      await heading('Portal');
+      await act(() => router.navigate(-1));
+      await chooseProvider(user, 'Usio');
       await heading('Business details');
       await act(() => router.navigate(PATHS.setupOwners));
 
