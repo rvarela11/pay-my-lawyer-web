@@ -6,8 +6,8 @@ import { US_STATES } from '@/pages/CreateAccountSetup/components/form/StateSelec
 // Rules shared by every provider's field set. Each starts empty, so nothing shows on load.
 // Empty fields say "<Label> is required"; a wrong format says how to fix it ("Enter a …").
 // Every check runs and the form shows a field's first message, so "is required" comes first.
-// Lengths follow Usio's Enrollment API (https://enroll.usiopay.com/documentation/), the only provider that publishes
-// limits; Dwolla's schema states none. The Bar Card number is our own field.
+// Lengths follow Usio's Enrollment API (https://enroll.usiopay.com/documentation/). The Bar Card number is our own
+// field.
 
 // Read by the rules below while the module loads, so they come first.
 const atLeast = (min: number) => `Enter at least ${min} characters`;

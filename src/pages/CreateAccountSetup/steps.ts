@@ -82,8 +82,8 @@ export const SCREENS: Record<ScreenId, Screen> = {
   },
 };
 
-// Usio and Dwolla ask the same questions up to Review. Read by STAGES below while the module loads,
-// so it comes first.
+// The questions every provider asks up to Review. Read by STAGES below while the module loads, so it
+// comes first.
 const SHARED_STAGES: readonly Stage[] = [
   {
     label: 'Business details',
@@ -96,10 +96,6 @@ const SHARED_STAGES: readonly Stage[] = [
 // The stages each path shows in the step indicator: the shared ones, then each provider's own.
 // "later" has no indicator.
 export const STAGES: Record<Provider, readonly Stage[]> = {
-  [PROVIDER_IDS.dwolla]: [
-    ...SHARED_STAGES,
-    { label: 'Portal', screens: [SCREEN_IDS.portal] },
-  ],
   [PROVIDER_IDS.later]: [],
   [PROVIDER_IDS.usio]: [
     ...SHARED_STAGES,

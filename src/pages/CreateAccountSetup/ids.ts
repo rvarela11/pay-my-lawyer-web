@@ -1,7 +1,6 @@
 // Names other code refers to: HTML element ids, screen ids and payment provider ids.
 
 export const PROVIDER_IDS = {
-  dwolla: 'dwolla',
   later: 'later',
   usio: 'usio',
 } as const;

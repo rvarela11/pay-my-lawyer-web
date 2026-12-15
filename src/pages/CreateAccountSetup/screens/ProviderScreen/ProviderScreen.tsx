@@ -30,13 +30,6 @@ const PROVIDER_OPTIONS = [
     needs: 'Short application. No ID documents needed.',
     value: PROVIDER_IDS.usio,
   },
-  {
-    accepts: 'Bank transfers',
-    label: 'Dwolla',
-    needs:
-      'Needs ownership details, an ID for each owner and a linked bank account.',
-    value: PROVIDER_IDS.dwolla,
-  },
 ] as const;
 
 export const ProviderScreen = () => {
