@@ -20,6 +20,19 @@ const inkOutline = (outline: string) => ({
 });
 
 export const COMPONENTS = {
+  // MUI's pale warning fill nearly disappears on the off-white page, so warnings fill with the palette's yellow, with ink
+  // text. The icon keeps MUI's orange.
+  MuiAlert: {
+    variants: [
+      {
+        props: { severity: 'warning' },
+        style: {
+          backgroundColor: 'var(--mui-palette-brand-yellow)',
+          color: 'var(--mui-palette-primary-main)',
+        },
+      },
+    ],
+  },
   // MUI's medium button is ~36px tall; raise it to a 44px touch target (WCAG 2.5.5) so components don't set heights one by one.
   // Keyboard focus draws the site's 3px ring in ink instead of MUI's grey ripple, which is too faint (WCAG 1.4.11). Ink, not
   // currentColor: on Next the text is white, and the ring sits outside the button on the light page.

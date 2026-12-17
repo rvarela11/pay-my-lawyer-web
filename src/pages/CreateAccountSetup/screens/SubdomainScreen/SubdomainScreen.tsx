@@ -19,8 +19,7 @@ export const SubdomainScreen = () => {
     <Stack spacing={3} useFlexGap>
       {/* A note, not MUI's default alert role, which would interrupt screen readers as the screen opens. */}
       <Alert role='note' severity='warning'>
-        The firm&apos;s portal address can&apos;t be changed once it&apos;s
-        created.
+        The portal address can&apos;t be changed once it&apos;s created.
       </Alert>
       <FormTextField
         autoComplete='off'
