@@ -357,9 +357,9 @@ describe('CreateAccountSetup', () => {
         expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
         expect(screen.getByLabelText('Subdomain')).toHaveValue('');
         expect(screen.getByText('yourfirm.paymylawyer.cc')).toBeInTheDocument();
-        expect(
-          screen.getByText("You can't change it later.", { exact: false }),
-        ).toBeInTheDocument();
+        expect(screen.getByRole('note')).toHaveTextContent(
+          "The firm's portal address can't be changed once it's created.",
+        );
       },
     );
 

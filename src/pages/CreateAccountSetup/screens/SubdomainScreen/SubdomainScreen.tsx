@@ -1,4 +1,4 @@
-import { Stack, Typography } from '@mui/material';
+import { Alert, Stack, Typography } from '@mui/material';
 import { useWatch } from 'react-hook-form';
 import { FormTextField } from '@/pages/CreateAccountSetup/components/form/FormTextField/FormTextField.tsx';
 import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
@@ -17,10 +17,11 @@ export const SubdomainScreen = () => {
 
   return (
     <Stack spacing={3} useFlexGap>
-      <Typography component='p'>
-        This is the web address of your firm&apos;s portal. You can&apos;t
-        change it later.
-      </Typography>
+      {/* A note, not MUI's default alert role, which would interrupt screen readers as the screen opens. */}
+      <Alert role='note' severity='warning'>
+        The firm&apos;s portal address can&apos;t be changed once it&apos;s
+        created.
+      </Alert>
       <FormTextField
         autoComplete='off'
         format={toLowerCase}
@@ -30,7 +31,7 @@ export const SubdomainScreen = () => {
       />
       <Stack useFlexGap>
         <Typography component='p' variant='body2'>
-          Your portal address
+          Portal address:
         </Typography>
         <Typography className={styles.address} component='p'>
           {getPortalAddress(subdomain.trim() || EXAMPLE_SUBDOMAIN)}
