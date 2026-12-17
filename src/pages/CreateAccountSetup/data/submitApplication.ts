@@ -1,4 +1,5 @@
 import { wait } from '@/mocks/wait.ts';
+import { toLowerCase } from '@/utils/toLowerCase.ts';
 import { PROVIDER_IDS, type Provider } from '../ids.ts';
 import type { SetupValues } from '../validation.ts';
 import responses from './responses.json';
@@ -36,7 +37,7 @@ export const submitApplication = async (
 ): Promise<ApplicationResponse> => {
   await wait(DELAY_MS);
 
-  return request.answers.email.toLowerCase() === 'error@example.com'
+  return toLowerCase(request.answers.email) === 'error@example.com'
     ? responses.serverError
     : responses.success;
 };

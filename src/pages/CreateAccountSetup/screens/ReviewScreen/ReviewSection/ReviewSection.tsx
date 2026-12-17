@@ -1,6 +1,7 @@
 import { Button, Card, Stack, Typography } from '@mui/material';
 import { type ReactNode, useId } from 'react';
 import { Link as RouterLink } from 'react-router';
+import { toLowerCase } from '@/utils/toLowerCase.ts';
 import styles from './ReviewSection.module.css';
 
 type Props = {
@@ -30,7 +31,7 @@ export const ReviewSection = ({ children, disabled, editTo, title }: Props) => {
             {title}
           </Typography>
           <Button
-            aria-label={`Edit ${title.toLowerCase()}`}
+            aria-label={`Edit ${toLowerCase(title)}`}
             className={styles.edit}
             component={RouterLink}
             disabled={disabled}

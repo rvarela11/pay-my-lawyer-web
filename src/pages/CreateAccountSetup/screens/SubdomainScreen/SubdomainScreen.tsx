@@ -4,11 +4,10 @@ import { FormTextField } from '@/pages/CreateAccountSetup/components/form/FormTe
 import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { getPortalAddress } from '@/pages/CreateAccountSetup/portalAddress.ts';
 import type { SetupValues } from '@/pages/CreateAccountSetup/validation.ts';
+import { toLowerCase } from '@/utils/toLowerCase.ts';
 import styles from './SubdomainScreen.module.css';
 
 const EXAMPLE_SUBDOMAIN = 'yourfirm';
-
-const toLowerCase = (value: string) => value.toLowerCase();
 
 export const SubdomainScreen = () => {
   const subdomain = useWatch<SetupValues, typeof SETUP_FIELDS.subdomain>({
