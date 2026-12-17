@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { toOwnerRows } from '@/pages/CreateAccountSetup/components/owners/OwnersList/toOwnerRows.ts';
 import { useSetupContext } from '@/pages/CreateAccountSetup/hooks/useSetupContext.ts';
+import { getPortalAddress } from '@/pages/CreateAccountSetup/portalAddress.ts';
 import { SCREENS } from '@/pages/CreateAccountSetup/steps.ts';
 import type { SetupValues } from '@/pages/CreateAccountSetup/validation.ts';
 import { formatAddress } from './formatReview.ts';
@@ -33,6 +34,17 @@ export const ReviewScreen = () => {
   return (
     <Stack spacing={4} useFlexGap>
       <Stack spacing={2} useFlexGap>
+        <ReviewSection
+          disabled={isSubmitting}
+          editTo={SCREENS.subdomain.path}
+          title='Subdomain'
+        >
+          <ReviewDetails>
+            <ReviewDetail label='Portal address'>
+              {getPortalAddress(values.subdomain)}
+            </ReviewDetail>
+          </ReviewDetails>
+        </ReviewSection>
         <ReviewSection
           disabled={isSubmitting}
           editTo={SCREENS.business.path}

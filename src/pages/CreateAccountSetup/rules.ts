@@ -6,8 +6,8 @@ import { US_STATES } from '@/pages/CreateAccountSetup/components/form/StateSelec
 // Rules shared by every provider's field set. Each starts empty, so nothing shows on load.
 // Empty fields say "<Label> is required"; a wrong format says how to fix it ("Enter a …").
 // Every check runs and the form shows a field's first message, so "is required" comes first.
-// Lengths follow Usio's Enrollment API (https://enroll.usiopay.com/documentation/). The Bar Card number is our own
-// field.
+// Lengths follow Usio's Enrollment API (https://enroll.usiopay.com/documentation/). The Bar Card number and the
+// subdomain are our own fields.
 
 // Read by the rules below while the module loads, so they come first.
 const atLeast = (min: number) => `Enter at least ${min} characters`;
@@ -150,6 +150,19 @@ export const SSN_RULE = z
 export const STATE_RULE = z
   .enum(['', ...STATE_CODES], { error: 'State is required' })
   .refine((value) => value !== '', 'State is required');
+
+// The firm's address, like biglaw.paymylawyer.cc. 63 is the longest a part of a web address can be.
+export const SUBDOMAIN_RULE = z
+  .string()
+  .trim()
+  .min(1, 'Subdomain is required')
+  .min(3, atLeast(3))
+  .max(63, atMost(63))
+  .regex(/^[a-z0-9-]+$/, 'Enter only lowercase letters, numbers and hyphens')
+  .regex(
+    /^[^-].*[^-]$/,
+    'Enter a subdomain that starts and ends with a letter or number',
+  );
 
 export const WEBSITE_RULE = z
   .string()

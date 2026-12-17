@@ -4,6 +4,7 @@ import {
   BUSINESS_FIELDS,
   FIELDS,
   OWNERS_FIELDS,
+  SUBDOMAIN_FIELDS,
 } from './fields.ts';
 import {
   PROVIDER_IDS,
@@ -80,11 +81,20 @@ export const SCREENS: Record<ScreenId, Screen> = {
     path: PATHS.setupReview,
     title: 'Review & submit',
   },
+  [SCREEN_IDS.subdomain]: {
+    fields: SUBDOMAIN_FIELDS,
+    hasBack: true,
+    lockedAfterSubmit: true,
+    nextLabel: 'Next',
+    path: PATHS.setupSubdomain,
+    title: 'Choose your subdomain',
+  },
 };
 
 // The questions every provider asks up to Review. Read by STAGES below while the module loads, so it
 // comes first.
 const SHARED_STAGES: readonly Stage[] = [
+  { label: 'Subdomain', screens: [SCREEN_IDS.subdomain] },
   {
     label: 'Business details',
     screens: [SCREEN_IDS.business, SCREEN_IDS.about],
@@ -114,7 +124,7 @@ export const getScreenByPath = (pathname: string): ScreenId | null => {
 // The screens after the provider choice, in order.
 export const getScreenOrder = (provider: Provider): ScreenId[] =>
   provider === PROVIDER_IDS.later
-    ? [SCREEN_IDS.portal]
+    ? [SCREEN_IDS.subdomain, SCREEN_IDS.portal]
     : STAGES[provider].flatMap((stage) => stage.screens);
 
 export const getStagePosition = (

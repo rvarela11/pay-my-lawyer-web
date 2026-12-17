@@ -13,6 +13,7 @@ export const PATHS = {
   setupPortal: '/create-account/setup/portal',
   setupProvider: '/create-account/setup/provider',
   setupReview: '/create-account/setup/review',
+  setupSubdomain: '/create-account/setup/subdomain',
   signIn: '/sign-in',
   signInVerify: '/sign-in/verify',
   terms: '/terms',
