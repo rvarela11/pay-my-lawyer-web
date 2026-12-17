@@ -11,6 +11,7 @@ import {
   SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
 import { setupSchema } from '@/pages/CreateAccountSetup/validation.ts';
+import { useCheckSubdomain } from '../useCheckSubdomain.ts';
 import type { useSetupForms } from '../useSetupForms.ts';
 import type { useSetupProgress } from '../useSetupProgress.ts';
 import { useSubmitApplication } from '../useSubmitApplication.ts';
@@ -31,6 +32,7 @@ type Options = {
 // Review) and Back.
 export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const navigate = useNavigate();
+  const { check, checkError, isChecking } = useCheckSubdomain();
   const { isSubmitting, submit, submitError } = useSubmitApplication();
   const { furthest, markSubmitted, provider, saveProgress, submitted } =
     progress;
@@ -159,9 +161,17 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const goNext = async () => {
     if (
       !screen ||
+      isChecking ||
       !(await checkScreen(forms.getForm(screen), screen, {
         focus: true,
       }))
+    ) {
+      return;
+    }
+
+    if (
+      screen === SCREEN_IDS.subdomain &&
+      !(await check(forms.getForm(screen)))
     ) {
       return;
     }
@@ -187,8 +197,8 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     goBack,
     goNext,
     isReachable,
-    isSubmitting,
+    isSubmitting: isChecking || isSubmitting,
     returnsToReview,
-    submitError,
+    submitError: checkError ?? submitError,
   };
 };
