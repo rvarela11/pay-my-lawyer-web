@@ -21,6 +21,7 @@ import './screens/OwnersScreen/OwnersScreen.tsx';
 import { getScreenOrder, SCREENS } from './steps.ts';
 
 const PROVIDER_HEADING = 'How would you like to get paid?';
+const SUBDOMAIN_HEADING = 'Choose your subdomain';
 
 const renderWizard = (initialPath: string = PATHS.createAccountSetup) => {
   const router = createMemoryRouter([CREATE_ACCOUNT_SETUP_ROUTE], {
@@ -149,6 +150,35 @@ const chooseProvider = async (
   await clickNext(user);
 };
 
+const fillSubdomain = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name = 'biglaw',
+) => {
+  await heading(SUBDOMAIN_HEADING);
+  await user.clear(screen.getByLabelText('Subdomain'));
+
+  if (name) {
+    await paste(user, 'Subdomain', name);
+  }
+};
+
+const passSubdomain = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name?: string,
+) => {
+  await fillSubdomain(user, name);
+  await clickNext(user);
+};
+
+// From the provider choice, picks one and moves past Subdomain.
+const startPath = async (
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+) => {
+  await chooseProvider(user, label);
+  await passSubdomain(user);
+};
+
 // Fills every field in the owner dialog.
 const fillOwner = async (
   user: ReturnType<typeof userEvent.setup>,
@@ -243,7 +273,7 @@ describe('CreateAccountSetup', () => {
   it('goes to Business details with focus on its heading', async () => {
     const { user } = renderWizard();
 
-    await chooseProvider(user, 'Usio');
+    await startPath(user, 'Usio');
 
     const title = await heading('Business details');
 
@@ -253,7 +283,7 @@ describe('CreateAccountSetup', () => {
   it('keeps values after Next and Back', async () => {
     const { user } = renderWizard();
 
-    await chooseProvider(user, 'Usio');
+    await startPath(user, 'Usio');
     await heading('Business details');
     await fillBusiness(user);
     await clickNext(user);
@@ -269,7 +299,7 @@ describe('CreateAccountSetup', () => {
   it('keeps values after the browser Back button', async () => {
     const { router, user } = renderWizard();
 
-    await chooseProvider(user, 'Usio');
+    await startPath(user, 'Usio');
     await heading('Business details');
     await fillBusiness(user);
     await clickNext(user);
@@ -285,7 +315,7 @@ describe('CreateAccountSetup', () => {
   it('walks every Usio screen in order', async () => {
     const { user } = renderWizard();
 
-    await chooseProvider(user, 'Usio');
+    await startPath(user, 'Usio');
     await heading('Business details');
     await fillBusiness(user);
     await clickNext(user);
@@ -301,14 +331,91 @@ describe('CreateAccountSetup', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('sends Configure later straight to Portal and back', async () => {
+  it('sends Set up payments later to Subdomain, then Portal, and back', async () => {
     const { user } = renderWizard();
 
-    await chooseProvider(user, 'Set up payments later');
+    await startPath(user, 'Set up payments later');
     await heading('Portal');
+    await clickBack(user);
+    await heading(SUBDOMAIN_HEADING);
+
+    expect(screen.getByLabelText('Subdomain')).toHaveValue('biglaw');
+
     await clickBack(user);
 
     expect(await heading(PROVIDER_HEADING)).toBeInTheDocument();
+  });
+
+  describe('subdomain', () => {
+    it.each(['Usio', 'Set up payments later'])(
+      '%s asks for it first',
+      async (label) => {
+        const { user } = renderWizard();
+
+        await chooseProvider(user, label);
+
+        expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
+        expect(screen.getByLabelText('Subdomain')).toHaveValue('');
+        expect(screen.getByText('yourfirm.paymylawyer.cc')).toBeInTheDocument();
+        expect(screen.getByRole('note')).toHaveTextContent(
+          "The portal address can't be changed once it's created.",
+        );
+      },
+    );
+
+    it.each([
+      ['', 'Subdomain is required'],
+      ['ab', 'Enter at least 3 characters'],
+      ['a'.repeat(64), 'Enter 63 characters or fewer'],
+      ['big_law', 'Enter only lowercase letters, numbers and hyphens'],
+      [
+        'biglaw.paymylawyer.cc',
+        'Enter only lowercase letters, numbers and hyphens',
+      ],
+      [
+        '-biglaw',
+        'Enter a subdomain that starts and ends with a letter or number',
+      ],
+      [
+        'biglaw-',
+        'Enter a subdomain that starts and ends with a letter or number',
+      ],
+    ])('rejects "%s"', async (name, message) => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await passSubdomain(user, name);
+
+      const field = screen.getByLabelText('Subdomain');
+
+      await waitFor(() => expect(field).toHaveAccessibleDescription(message));
+      expect(field).toHaveFocus();
+    });
+
+    it.each(['law', 'big-law-2', 'a'.repeat(63)])(
+      'accepts "%s"',
+      async (name) => {
+        const { user } = renderWizard();
+
+        await chooseProvider(user, 'Usio');
+        await passSubdomain(user, name);
+
+        expect(await heading('Business details')).toBeInTheDocument();
+      },
+    );
+
+    it('lowercases the name, previews it and ignores spaces around it', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await fillSubdomain(user, ' BigLaw ');
+
+      expect(screen.getByText('biglaw.paymylawyer.cc')).toBeInTheDocument();
+
+      await clickNext(user);
+
+      expect(await heading('Business details')).toBeInTheDocument();
+    });
   });
 
   describe('Usio business details', () => {
@@ -316,7 +423,7 @@ describe('CreateAccountSetup', () => {
     const toBusiness = async () => {
       const wizard = renderWizard();
 
-      await chooseProvider(wizard.user, provider);
+      await startPath(wizard.user, provider);
       await heading('Business details');
 
       return wizard;
@@ -533,7 +640,7 @@ describe('CreateAccountSetup', () => {
     const toAbout = async () => {
       const wizard = renderWizard();
 
-      await chooseProvider(wizard.user, provider);
+      await startPath(wizard.user, provider);
       await heading('Business details');
       await fillBusiness(wizard.user);
       await clickNext(wizard.user);
@@ -756,10 +863,14 @@ describe('CreateAccountSetup', () => {
       await clickBack(user);
       await heading('Business details');
       await clickBack(user);
-      await chooseProvider(user, 'Set up payments later');
+      await heading(SUBDOMAIN_HEADING);
+      await clickBack(user);
+      await startPath(user, 'Set up payments later');
       await heading('Portal');
       await clickBack(user);
-      await chooseProvider(user, provider);
+      await heading(SUBDOMAIN_HEADING);
+      await clickBack(user);
+      await startPath(user, provider);
       await heading('Business details');
 
       expect(screen.getByLabelText('Legal business name')).toHaveValue(
@@ -775,7 +886,7 @@ describe('CreateAccountSetup', () => {
     const toOwners = async () => {
       const wizard = renderWizard();
 
-      await chooseProvider(wizard.user, provider);
+      await startPath(wizard.user, provider);
       await heading('Business details');
       await fillBusiness(wizard.user);
       await clickNext(wizard.user);
@@ -1148,7 +1259,7 @@ describe('CreateAccountSetup', () => {
         0,
       );
 
-      await chooseProvider(wizard.user, provider);
+      await startPath(wizard.user, provider);
       await heading('Business details');
       await fillBusiness(wizard.user);
       await clickNext(wizard.user);
@@ -1201,6 +1312,19 @@ describe('CreateAccountSetup', () => {
         expect(screen.getByLabelText(label)).toHaveValue(value);
       },
     );
+
+    it('shows the subdomain with an Edit link', async () => {
+      const { user } = await toReview();
+
+      expect(valueOf(section('Subdomain'), 'Portal address')).toHaveTextContent(
+        'biglaw.paymylawyer.cc',
+      );
+
+      await user.click(screen.getByRole('link', { name: 'Edit subdomain' }));
+
+      expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
+      expect(screen.getByLabelText('Subdomain')).toHaveValue('biglaw');
+    });
 
     it('Edit beneficial owners opens the owners screen', async () => {
       const { user } = await toReview([{ ownership: '40' }]);
@@ -1502,14 +1626,16 @@ describe('CreateAccountSetup', () => {
       target: string,
     ) => {
       await chooseProvider(user, provider);
-      await heading('Business details');
+      await heading(SUBDOMAIN_HEADING);
 
       const title = () => screen.getByRole('heading', { level: 1 });
 
       while (title().textContent !== target) {
         const current = title().textContent;
 
-        if (current === 'Business details') {
+        if (current === SUBDOMAIN_HEADING) {
+          await fillSubdomain(user);
+        } else if (current === 'Business details') {
           await fillBusiness(user);
         } else if (current === 'About you') {
           await fillAbout(user);
@@ -1522,23 +1648,24 @@ describe('CreateAccountSetup', () => {
       }
     };
 
-    it('is hidden on the provider choice and on Configure later', async () => {
+    it('is hidden on the provider choice and on Set up payments later', async () => {
       const { user } = renderWizard();
 
       await heading(PROVIDER_HEADING);
       expect(screen.queryByText(STEP_TEXT)).not.toBeInTheDocument();
 
-      await chooseProvider(user, 'Set up payments later');
+      await startPath(user, 'Set up payments later');
       await heading('Portal');
       expect(screen.queryByText(STEP_TEXT)).not.toBeInTheDocument();
     });
 
     it.each([
-      ['Usio', 'Business details', 'Step 1 of 4'],
-      ['Usio', 'About you', 'Step 1 of 4'],
-      ['Usio', 'Beneficial owners', 'Step 2 of 4'],
-      ['Usio', 'Review & submit', 'Step 3 of 4'],
-      ['Usio', 'Portal', 'Step 4 of 4'],
+      ['Usio', SUBDOMAIN_HEADING, 'Step 1 of 5'],
+      ['Usio', 'Business details', 'Step 2 of 5'],
+      ['Usio', 'About you', 'Step 2 of 5'],
+      ['Usio', 'Beneficial owners', 'Step 3 of 5'],
+      ['Usio', 'Review & submit', 'Step 4 of 5'],
+      ['Usio', 'Portal', 'Step 5 of 5'],
     ])('%s on %s shows "%s"', async (provider, target, text) => {
       const { user } = renderWizard();
 
@@ -1568,7 +1695,7 @@ describe('CreateAccountSetup', () => {
     it('starts at the provider choice again on a later visit', async () => {
       const { user } = renderWizard();
 
-      await chooseProvider(user, 'Usio');
+      await startPath(user, 'Usio');
       await heading('Business details');
       cleanup();
       renderWizard();
@@ -1580,7 +1707,7 @@ describe('CreateAccountSetup', () => {
     it('redirects a screen past the furthest one reached', async () => {
       const { router, user } = renderWizard();
 
-      await chooseProvider(user, 'Usio');
+      await startPath(user, 'Usio');
       await heading('Business details');
       await act(() => router.navigate(PATHS.setupReview));
 
@@ -1590,7 +1717,7 @@ describe('CreateAccountSetup', () => {
     it('redirects a screen that is not on the chosen path', async () => {
       const { router, user } = renderWizard();
 
-      await chooseProvider(user, 'Set up payments later');
+      await startPath(user, 'Set up payments later');
       await heading('Portal');
       await act(() => router.navigate(PATHS.setupBusiness));
 
@@ -1600,7 +1727,7 @@ describe('CreateAccountSetup', () => {
     it('moves one screen per double-click on Next', async () => {
       const { user } = renderWizard();
 
-      await chooseProvider(user, 'Usio');
+      await startPath(user, 'Usio');
       await heading('Business details');
       await passBusinessDetails(user);
       await heading('Beneficial owners');
@@ -1616,7 +1743,7 @@ describe('CreateAccountSetup', () => {
     it('restarts progress when the provider changes', async () => {
       const { router, user } = renderWizard();
 
-      await chooseProvider(user, 'Usio');
+      await startPath(user, 'Usio');
       await heading('Business details');
       await passBusinessDetails(user);
       await heading('Beneficial owners');
@@ -1625,10 +1752,14 @@ describe('CreateAccountSetup', () => {
       await act(() => router.navigate(-1));
       await heading('Business details');
       await act(() => router.navigate(-1));
-      await chooseProvider(user, 'Set up payments later');
+      await heading(SUBDOMAIN_HEADING);
+      await act(() => router.navigate(-1));
+      await startPath(user, 'Set up payments later');
       await heading('Portal');
       await act(() => router.navigate(-1));
-      await chooseProvider(user, 'Usio');
+      await heading(SUBDOMAIN_HEADING);
+      await act(() => router.navigate(-1));
+      await startPath(user, 'Usio');
       await heading('Business details');
       await act(() => router.navigate(PATHS.setupOwners));
 

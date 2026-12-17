@@ -1,4 +1,5 @@
 import { wait } from '@/mocks/wait.ts';
+import { toLowerCase } from '@/utils/toLowerCase.ts';
 import responses from './responses.json';
 import type { SignInValues } from './validation.ts';
 
@@ -11,7 +12,7 @@ export type SignInResponse = {
 export const DELAY_MS = 800;
 
 const getLoginResponse = (email: string) => {
-  switch (email.toLowerCase()) {
+  switch (toLowerCase(email)) {
     case 'wrong@example.com':
       return responses.login.wrong;
     case 'error@example.com':

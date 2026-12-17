@@ -14,6 +14,7 @@ export const SCREEN_IDS = {
   portal: 'portal',
   provider: 'provider',
   review: 'review',
+  subdomain: 'subdomain',
 } as const;
 
 export type ScreenId = (typeof SCREEN_IDS)[keyof typeof SCREEN_IDS];

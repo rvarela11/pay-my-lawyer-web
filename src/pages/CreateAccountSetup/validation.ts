@@ -24,6 +24,7 @@ import {
   PHONE_RULE,
   SSN_RULE,
   STATE_RULE,
+  SUBDOMAIN_RULE,
   WEBSITE_RULE,
   ZIP_RULE,
 } from './rules.ts';
@@ -45,7 +46,8 @@ export const PROVIDER_DEFAULTS = {
   [FIELDS.provider]: '',
 } satisfies ProviderValues;
 
-// The answers every payment path asks for (Business details, About you, Beneficial owners), in one form.
+// The answers every payment path asks for (Subdomain, Business details, About you, Beneficial
+// owners), in one form. Set up payments later only asks for the subdomain.
 export const setupSchema = z
   .object({
     [SETUP_FIELDS.address1]: BUSINESS_ADDRESS_RULE,
@@ -71,6 +73,7 @@ export const setupSchema = z
     [SETUP_FIELDS.phone]: PHONE_RULE,
     [SETUP_FIELDS.ssn]: SSN_RULE,
     [SETUP_FIELDS.state]: STATE_RULE,
+    [SETUP_FIELDS.subdomain]: SUBDOMAIN_RULE,
     [SETUP_FIELDS.website]: WEBSITE_RULE,
     [SETUP_FIELDS.zip]: ZIP_RULE,
   })
@@ -103,6 +106,7 @@ export const SETUP_DEFAULTS = {
   [SETUP_FIELDS.phone]: '',
   [SETUP_FIELDS.ssn]: '',
   [SETUP_FIELDS.state]: '',
+  [SETUP_FIELDS.subdomain]: '',
   [SETUP_FIELDS.website]: '',
   [SETUP_FIELDS.zip]: '',
 } satisfies SetupValues;

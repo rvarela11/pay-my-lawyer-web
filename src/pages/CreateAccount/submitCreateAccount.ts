@@ -1,4 +1,5 @@
 import { wait } from '@/mocks/wait.ts';
+import { toLowerCase } from '@/utils/toLowerCase.ts';
 import responses from './responses.json';
 import type { CreateAccountValues } from './validation.ts';
 
@@ -14,7 +15,7 @@ export const submitCreateAccount = async (
 ): Promise<CreateAccountResponse> => {
   await wait(DELAY_MS);
 
-  switch (values.email.toLowerCase()) {
+  switch (toLowerCase(values.email)) {
     case 'duplicate@example.com':
       return responses.duplicate;
     case 'error@example.com':
