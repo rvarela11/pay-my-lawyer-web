@@ -20,10 +20,17 @@ const inkOutline = (outline: string) => ({
 });
 
 export const COMPONENTS = {
-  // MUI's pale warning fill nearly disappears on the off-white page, so warnings fill with the palette's yellow, with ink
-  // text. The icon keeps MUI's orange.
+  // MUI's pale error and warning fills nearly disappear on the off-white page, so errors fill with the palette's pink and
+  // warnings with its yellow, with ink text. The icons keep MUI's red and orange.
   MuiAlert: {
     variants: [
+      {
+        props: { severity: 'error' },
+        style: {
+          backgroundColor: 'var(--mui-palette-brand-pink)',
+          color: 'var(--mui-palette-primary-main)',
+        },
+      },
       {
         props: { severity: 'warning' },
         style: {
