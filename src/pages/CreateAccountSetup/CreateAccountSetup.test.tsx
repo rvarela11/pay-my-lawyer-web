@@ -424,10 +424,7 @@ describe('CreateAccountSetup', () => {
       expect(await heading('Business details')).toBeInTheDocument();
     });
 
-    it.each([
-      ['taken', 'That subdomain is already taken. Enter a different one'],
-      ['www', 'That subdomain is reserved. Enter a different one'],
-    ])('says "%s" is not available', async (name, message) => {
+    it.each(['taken', 'www'])('says "%s" is taken', async (name) => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
@@ -435,7 +432,9 @@ describe('CreateAccountSetup', () => {
 
       const field = screen.getByLabelText('Subdomain');
 
-      expect(field).toHaveAccessibleDescription(message);
+      expect(field).toHaveAccessibleDescription(
+        'That subdomain is already taken. Enter a different one.',
+      );
       expect(field).toHaveFocus();
 
       await user.type(field, 'x');
@@ -1435,7 +1434,7 @@ describe('CreateAccountSetup', () => {
       await finishCheck();
 
       expect(screen.getByLabelText('Subdomain')).toHaveAccessibleDescription(
-        'That subdomain is already taken. Enter a different one',
+        'That subdomain is already taken. Enter a different one.',
       );
 
       await fillSubdomain(user, 'smalllaw');

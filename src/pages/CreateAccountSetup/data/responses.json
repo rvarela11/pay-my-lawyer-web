@@ -1,16 +1,6 @@
 {
   "serverError": { "body": "Internal error", "status": 500 },
-  "subdomainAvailable": {
-    "body": { "available": true, "reason": null },
-    "status": 200
-  },
-  "subdomainReserved": {
-    "body": { "available": false, "reason": "reserved" },
-    "status": 200
-  },
-  "subdomainTaken": {
-    "body": { "available": false, "reason": "taken" },
-    "status": 200
-  },
+  "subdomainAvailable": { "body": { "available": true }, "status": 200 },
+  "subdomainTaken": { "body": { "available": false }, "status": 200 },
   "success": { "body": "OK", "status": 200 }
 }

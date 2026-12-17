@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { useLocation } from 'react-router';
-import {
-  checkSubdomain,
-  SUBDOMAIN_REASONS,
-} from '@/pages/CreateAccountSetup/data/checkSubdomain.ts';
+import { checkSubdomain } from '@/pages/CreateAccountSetup/data/checkSubdomain.ts';
 import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 
 const CHECK_FAILED_MESSAGE =
   'We could not check your subdomain. Try again later.';
-const RESERVED_MESSAGE = 'That subdomain is reserved. Enter a different one';
-const TAKEN_MESSAGE = 'That subdomain is already taken. Enter a different one';
+const TAKEN_MESSAGE = 'That subdomain is already taken. Enter a different one.';
 
 const getSubdomain = (form: UseFormReturn<FieldValues>): string =>
   form.getValues(SETUP_FIELDS.subdomain).trim();
@@ -24,7 +20,7 @@ export const useCheckSubdomain = () => {
   // The visit that's open now, or null once the wizard is closed.
   const openKey = useRef<string | null>(null);
 
-  // True when the subdomain is free. A taken or reserved one shows its error on the field. If the
+  // True when the subdomain is free. A taken one shows its error on the field. If the
   // lawyer changed the name or left the screen meanwhile, the answer is ignored.
   const check = async (form: UseFormReturn<FieldValues>): Promise<boolean> => {
     const subdomain = getSubdomain(form);
@@ -49,12 +45,7 @@ export const useCheckSubdomain = () => {
       if (!body.available) {
         form.setError(
           SETUP_FIELDS.subdomain,
-          {
-            message:
-              body.reason === SUBDOMAIN_REASONS.reserved
-                ? RESERVED_MESSAGE
-                : TAKEN_MESSAGE,
-          },
+          { message: TAKEN_MESSAGE },
           { shouldFocus: true },
         );
       }
