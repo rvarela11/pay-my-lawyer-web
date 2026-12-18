@@ -34,8 +34,8 @@ export const CreateAccountSetup = () => {
   const progress = useSetupProgress();
   const { furthest, provider } = progress;
   const {
-    goBack,
-    goNext,
+    goToPreviousScreen,
+    handleNext,
     isReachable,
     isSubmitting,
     returnsToReview,
@@ -56,7 +56,7 @@ export const CreateAccountSetup = () => {
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void goNext();
+    void handleNext();
   };
 
   // Move focus to the new heading on every screen change, but not on the first screen shown,
@@ -122,7 +122,11 @@ export const CreateAccountSetup = () => {
               {SCREENS[screen].hasBack &&
                 !progress.submitted &&
                 !isSubmitting && (
-                  <Button onClick={goBack} size='large' variant='outlined'>
+                  <Button
+                    onClick={goToPreviousScreen}
+                    size='large'
+                    variant='outlined'
+                  >
                     Back
                   </Button>
                 )}
