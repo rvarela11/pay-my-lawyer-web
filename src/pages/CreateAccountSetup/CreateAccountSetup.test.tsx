@@ -397,6 +397,21 @@ describe('CreateAccountSetup', () => {
       );
     });
 
+    it('ignores the portal being created after leaving the screen', async () => {
+      const { router, user } = renderWizard();
+
+      await chooseProvider(user, LATER);
+      await fillSubdomain(user);
+      await user.click(screen.getByRole('button', { name: 'Create portal' }));
+      await act(() => router.navigate(-1));
+      await heading(PROVIDER_HEADING);
+      await sendApplication();
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        PROVIDER_HEADING,
+      );
+    });
+
     it('ignores a second Enter while creating the portal', async () => {
       const { user } = renderWizard();
 
@@ -1712,6 +1727,28 @@ describe('CreateAccountSetup', () => {
       expect(
         screen.queryByRole('heading', { name: 'Review & submit' }),
       ).not.toBeInTheDocument();
+    });
+
+    it('ignores a taken name at submit after leaving Review', async () => {
+      const { router, user } = renderWizard();
+
+      await chooseProvider(user, provider);
+      await passSubdomain(user, 'late');
+      await heading('Business details');
+      await passBusinessDetails(user);
+      await heading('Beneficial owners');
+      await clickNext(user);
+      await heading('Review & submit');
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+      await act(() => router.navigate(-1));
+      await heading('Beneficial owners');
+      await sendApplication();
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        'Beneficial owners',
+      );
     });
 
     it('returns to Subdomain when the name is taken at submit', async () => {

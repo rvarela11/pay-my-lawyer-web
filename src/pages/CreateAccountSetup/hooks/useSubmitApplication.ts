@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import {
   type ApplicationRequest,
@@ -21,7 +21,8 @@ export const SUBMIT_RESULTS = {
 
 export type SubmitResult = (typeof SUBMIT_RESULTS)[keyof typeof SUBMIT_RESULTS];
 
-// Sending the application: whether it's on its way, and the error if it failed.
+// Sending the application: whether it's on its way, and the error if it failed. The result is null when
+// the lawyer left the screen while it was on its way, so nothing acts on it.
 export const useSubmitApplication = () => {
   const { key } = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,8 +31,15 @@ export const useSubmitApplication = () => {
     key: string;
     message: string;
   } | null>(null);
+  // The visit that's open now, or null once the wizard is closed.
+  const openKey = useRef<string | null>(null);
 
-  const submit = async (request: ApplicationRequest): Promise<SubmitResult> => {
+  const submit = async (
+    request: ApplicationRequest,
+  ): Promise<SubmitResult | null> => {
+    // True once the lawyer has left this visit to the screen: gone elsewhere, closed the wizard, or left
+    // and come back.
+    const hasLeftScreen = () => openKey.current !== key;
     const failed = () => {
       setFailure({
         key,
@@ -50,17 +58,29 @@ export const useSubmitApplication = () => {
     try {
       const { status } = await submitApplication(request);
 
+      if (hasLeftScreen()) {
+        return null;
+      }
+
       if (status === SUBDOMAIN_TAKEN_STATUS) {
         return SUBMIT_RESULTS.subdomainTaken;
       }
 
       return status === 200 ? SUBMIT_RESULTS.sent : failed();
     } catch {
-      return failed();
+      return hasLeftScreen() ? null : failed();
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    openKey.current = key;
+
+    return () => {
+      openKey.current = null;
+    };
+  }, [key]);
 
   return {
     isSubmitting,
