@@ -21,7 +21,9 @@ export const useCheckSubdomain = () => {
   // while checking, so the name can't change; if the lawyer left the screen meanwhile, the answer is ignored.
   const check = async (form: UseFormReturn<FieldValues>): Promise<boolean> => {
     const subdomain: string = form.getValues(SETUP_FIELDS.subdomain).trim();
-    const isOutdated = () => openKey.current !== key;
+    // True once the lawyer has left this visit to the screen: gone elsewhere, closed the wizard,
+    // or left and come back.
+    const hasLeftScreen = () => openKey.current !== key;
 
     setCheckingOn(key);
     setFailedOn(null);
@@ -29,7 +31,7 @@ export const useCheckSubdomain = () => {
     try {
       const { body, status } = await checkSubdomain(subdomain);
 
-      if (isOutdated()) {
+      if (hasLeftScreen()) {
         return false;
       }
 
@@ -48,7 +50,7 @@ export const useCheckSubdomain = () => {
 
       return body.available;
     } catch {
-      if (!isOutdated()) {
+      if (!hasLeftScreen()) {
         setFailedOn(key);
       }
 
