@@ -33,4 +33,5 @@ Add its id to `PROVIDER_IDS`, its option to `PROVIDER_OPTIONS` (`ProviderScreen`
 - Dialogs render through a portal, but React events still bubble to the wizard's `<form>`. A dialog with its own form calls `event.stopPropagation()` on submit, or it triggers Next.
 - The owners screens read owners with `useWatch`: `getValues` is one render stale after `append`/`remove`. The applicant uses `getValues`, since it doesn't change on that screen.
 - Don't `autoFocus` inside a MUI Dialog. Under StrictMode the focus trap moves focus to the dialog box. Focus in the transition's `onEntered` instead (`RemoveOwnerDialog`).
+- A name check or send still running when the lawyer leaves the screen is ignored when it comes back (`hasLeftScreen` in `useCheckSubdomain` and `useSubmitApplication`), so it can't move them from wherever they went. The subdomain field is read-only while either runs.
 - Tests render the wizard in `<StrictMode>` through the real router (`CreateAccountSetup.test.tsx`).
