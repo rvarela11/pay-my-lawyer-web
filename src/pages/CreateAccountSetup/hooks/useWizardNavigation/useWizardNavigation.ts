@@ -1,17 +1,12 @@
 import { useNavigate } from 'react-router';
-import {
-  type ApplicationRequest,
-  isPaymentProvider,
-  ORIGINS,
-} from '@/pages/CreateAccountSetup/data/submitApplication.ts';
-import { FIELDS, SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
+import { buildApplicationRequest } from '@/pages/CreateAccountSetup/data/submitApplication.ts';
+import { FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { SCREEN_IDS, type ScreenId } from '@/pages/CreateAccountSetup/ids.ts';
 import {
   getScreenOrder,
   isProvider,
   SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
-import { setupSchema } from '@/pages/CreateAccountSetup/validation.ts';
 import { setSubdomainTaken, useCheckSubdomain } from '../useCheckSubdomain.ts';
 import type { useSetupForms } from '../useSetupForms.ts';
 import type { useSetupProgress } from '../useSetupProgress.ts';
@@ -49,6 +44,98 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     submitted,
   });
 
+  // Next checks the screen's answers, then does one of these.
+  const goNext = async () => {
+    if (
+      !screen ||
+      isChecking ||
+      !(await checkScreen(forms.getForm(screen), screen, { focus: true }))
+    ) {
+      return;
+    }
+
+    if (screen === SCREEN_IDS.provider) {
+      await chooseProvider();
+      return;
+    }
+
+    // Review, or Subdomain on Set up payments later, where the request itself says if the name is taken.
+    if (provider && screen === getSubmitScreen(provider)) {
+      await sendApplication(screen);
+      return;
+    }
+
+    // Usio's Subdomain: the name is checked before the long screens.
+    if (
+      screen === SCREEN_IDS.subdomain &&
+      !(await check(forms.getForm(screen)))
+    ) {
+      return;
+    }
+
+    if (returnsToReview) {
+      await goBackToReview(screen);
+      return;
+    }
+
+    await goForward(screen);
+  };
+
+  const goBack = () => {
+    if (!previous) {
+      return;
+    }
+
+    void navigate(SCREENS[previous].path);
+  };
+
+  // The provider choice's Next: opens the path's first screen. Picking another provider restarts progress
+  // there; picking the same one keeps it.
+  const chooseProvider = async () => {
+    const chosen = forms.providerForm.getValues(FIELDS.provider);
+
+    if (!isProvider(chosen)) {
+      return;
+    }
+
+    const first = getScreenOrder(chosen)[0];
+
+    await refreshErrors(forms.getForm(first), first);
+    saveProgress({
+      furthest: chosen === provider ? furthest : first,
+      provider: chosen,
+    });
+    await navigate(SCREENS[first].path);
+  };
+
+  // Sends what the path collected (every answer, or only the subdomain for Set up payments later), then
+  // moves on and locks it.
+  const sendApplication = async (current: ScreenId) => {
+    if (isSubmitting || !provider) {
+      return;
+    }
+
+    // Review can be reopened with the browser's Back button after an earlier screen was broken, so check
+    // every screen before this one again.
+    const order = getScreenOrder(provider);
+
+    if (
+      await openFirstFailing(current, order.slice(0, order.indexOf(current)))
+    ) {
+      return;
+    }
+
+    const result = await submit(
+      buildApplicationRequest(provider, forms.getForm(current).getValues()),
+    );
+
+    if (result === SUBMIT_RESULTS.sent) {
+      await goForward(current, { submitted: true });
+    } else if (result === SUBMIT_RESULTS.subdomainTaken) {
+      await showSubdomainTaken(current);
+    }
+  };
+
   // An edit can break a later screen (raising your share can push the owners' total over 100%), so
   // check every screen up to Review and open the first that now fails.
   const goBackToReview = async (current: ScreenId) => {
@@ -64,6 +151,38 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     ) {
       await navigate(SCREENS.review.path);
     }
+  };
+
+  // Opens the next screen and records it as the furthest reached. submitted: the application was just
+  // sent, so the lock starts as the next screen opens (any earlier and Review would close while it's
+  // still showing).
+  const goForward = async (
+    current: ScreenId,
+    { submitted: justSubmitted = false } = {},
+  ) => {
+    if (!provider) {
+      return;
+    }
+
+    const next = getNextScreen(provider, current);
+
+    if (!next) {
+      return;
+    }
+
+    const order = getScreenOrder(provider);
+
+    await refreshErrors(forms.getForm(next), next);
+
+    if (justSubmitted) {
+      markSubmitted();
+    }
+
+    saveProgress({
+      furthest: order.indexOf(next) > order.indexOf(furthest) ? next : furthest,
+      provider,
+    });
+    await navigate(SCREENS[next].path);
   };
 
   // Opens the first of these screens whose answers fail, and says whether it found one.
@@ -83,54 +202,6 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     return false;
   };
 
-  // submitted: the application was just sent, so the lock starts as the next screen opens (any earlier
-  // and Review would close while it's still showing).
-  const goForward = async (
-    current: ScreenId,
-    { submitted: justSubmitted = false } = {},
-  ) => {
-    let nextProvider = provider;
-    let nextFurthest = furthest;
-
-    if (current === SCREEN_IDS.provider) {
-      const chosen = forms.providerForm.getValues(FIELDS.provider);
-
-      if (!isProvider(chosen)) {
-        return;
-      }
-
-      if (chosen !== provider) {
-        nextProvider = chosen;
-        nextFurthest = getScreenOrder(chosen)[0];
-      }
-    }
-
-    if (!nextProvider) {
-      return;
-    }
-
-    const next = getNextScreen(nextProvider, current);
-
-    if (!next) {
-      return;
-    }
-
-    const nextOrder = getScreenOrder(nextProvider);
-
-    if (nextOrder.indexOf(next) > nextOrder.indexOf(nextFurthest)) {
-      nextFurthest = next;
-    }
-
-    await refreshErrors(forms.getForm(next), next);
-
-    if (justSubmitted) {
-      markSubmitted();
-    }
-
-    saveProgress({ furthest: nextFurthest, provider: nextProvider });
-    await navigate(SCREENS[next].path);
-  };
-
   // Another firm took the name since it was checked: show it on the Subdomain field, with every other answer
   // kept. From Review, open Subdomain directly: goForward would re-run the schema and clear the error.
   const showSubdomainTaken = async (current: ScreenId) => {
@@ -141,94 +212,6 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     if (!isOnSubdomain) {
       await navigate(SCREENS.subdomain.path);
     }
-  };
-
-  // The last screen's Next: send it (every answer, or only the subdomain for Set up payments later), then
-  // move on and lock what was sent.
-  const submitApplication = async (current: ScreenId) => {
-    if (isSubmitting || !provider) {
-      return;
-    }
-
-    const form = forms.getForm(current);
-    let request: ApplicationRequest;
-
-    if (isPaymentProvider(provider)) {
-      // Review can be reopened with the browser's Back button after an earlier screen was broken, so
-      // check every screen again before sending.
-      const order = getScreenOrder(provider);
-
-      if (
-        await openFirstFailing(
-          current,
-          order.slice(0, order.indexOf(SCREEN_IDS.review)),
-        )
-      ) {
-        return;
-      }
-
-      request = {
-        // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
-        // Every screen passed above, so parse() does not throw.
-        answers: setupSchema.parse(form.getValues()),
-        origin: ORIGINS.landing,
-        provider,
-      };
-    } else {
-      request = {
-        origin: ORIGINS.landing,
-        provider,
-        subdomain: form.getValues(SETUP_FIELDS.subdomain).trim(),
-      };
-    }
-
-    const result = await submit(request);
-
-    if (result === SUBMIT_RESULTS.sent) {
-      await goForward(current, { submitted: true });
-    } else if (result === SUBMIT_RESULTS.subdomainTaken) {
-      await showSubdomainTaken(current);
-    }
-  };
-
-  const goNext = async () => {
-    if (
-      !screen ||
-      isChecking ||
-      !(await checkScreen(forms.getForm(screen), screen, {
-        focus: true,
-      }))
-    ) {
-      return;
-    }
-
-    const isSubmitScreen = !!provider && screen === getSubmitScreen(provider);
-
-    // The name is checked before the long screens. A screen that sends it doesn't check first: the request
-    // says if the name is taken.
-    if (
-      screen === SCREEN_IDS.subdomain &&
-      !isSubmitScreen &&
-      !(await check(forms.getForm(screen)))
-    ) {
-      return;
-    }
-
-    if (isSubmitScreen) {
-      await submitApplication(screen);
-    } else if (returnsToReview) {
-      await goBackToReview(screen);
-    } else {
-      await goForward(screen);
-    }
-  };
-
-  const goBack = () => {
-    if (!previous) {
-      return;
-    }
-
-    void navigate(SCREENS[previous].path);
   };
 
   return {

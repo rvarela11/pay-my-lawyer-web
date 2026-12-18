@@ -1,7 +1,9 @@
+import type { FieldValues } from 'react-hook-form';
 import { wait } from '@/mocks/wait.ts';
 import { toLowerCase } from '@/utils/toLowerCase.ts';
+import { SETUP_FIELDS } from '../fields.ts';
 import { PROVIDER_IDS, type Provider } from '../ids.ts';
-import type { SetupValues } from '../validation.ts';
+import { type SetupValues, setupSchema } from '../validation.ts';
 import { TAKEN_SUBDOMAINS } from './checkSubdomain.ts';
 import responses from './responses.json';
 
@@ -24,10 +26,23 @@ export type ApplicationResponse = { body: string; status: number };
 
 export const DELAY_MS = 800;
 
-export const isPaymentProvider = (
-  provider: Provider | null,
-): provider is PaymentProvider =>
-  provider !== null && provider !== PROVIDER_IDS.later;
+// What a path sends: every answer for a payment provider, only the subdomain for Set up payments later.
+// The answers go through the schema, so they're typed and sent the way they were checked (trimmed); every
+// screen passed before sending, so parse() does not throw.
+export const buildApplicationRequest = (
+  provider: Provider,
+  values: FieldValues,
+): ApplicationRequest =>
+  isPaymentProvider(provider)
+    ? { answers: setupSchema.parse(values), origin: ORIGINS.landing, provider }
+    : {
+        origin: ORIGINS.landing,
+        provider,
+        subdomain: String(values[SETUP_FIELDS.subdomain]).trim(),
+      };
+
+const isPaymentProvider = (provider: Provider): provider is PaymentProvider =>
+  provider !== PROVIDER_IDS.later;
 
 // A stand-in for the backend until it's connected (#43, #143). These can be tried by hand: the subdomain
 // late was taken since it was checked (and Create portal, which isn't checked first, finds every
