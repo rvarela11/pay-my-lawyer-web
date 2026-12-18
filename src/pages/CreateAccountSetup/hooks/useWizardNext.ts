@@ -32,9 +32,8 @@ type Options = {
   wizardNavigation: ReturnType<typeof useWizardNavigation>;
 };
 
-// What Next does on this screen (or Back to review, Submit application on Review, or Create portal on Set up
-// payments later's Subdomain): check its answers, then decide which screen to open. Opening it is
-// useWizardNavigation's job.
+// Decides what the Next button does on each screen: move on, go back to Review, or send the application.
+// useWizardNavigation does the moving.
 export const useWizardNext = ({
   forms,
   provider,
