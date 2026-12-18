@@ -25,11 +25,12 @@ export const checkSubdomain = async (
 ): Promise<SubdomainCheckResponse> => {
   await wait(CHECK_DELAY_MS);
 
-  if (TAKEN_SUBDOMAINS.has(subdomain)) {
-    return responses.subdomainTaken;
+  switch (true) {
+    case TAKEN_SUBDOMAINS.has(subdomain):
+      return responses.subdomainTaken;
+    case subdomain === 'error':
+      return responses.serverError;
+    default:
+      return responses.subdomainAvailable;
   }
-
-  return subdomain === 'error'
-    ? responses.serverError
-    : responses.subdomainAvailable;
 };
