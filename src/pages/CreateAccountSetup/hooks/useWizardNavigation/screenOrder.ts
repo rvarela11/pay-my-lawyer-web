@@ -37,16 +37,14 @@ const canReturnToReview = (
   );
 };
 
-// The screen Next opens: the first of the path from the provider choice, otherwise the one after this.
+// The screen after this one on the path.
 export const getNextScreen = (
   provider: Provider,
   screen: ScreenId,
 ): ScreenId | undefined => {
   const order = getScreenOrder(provider);
 
-  return screen === SCREEN_IDS.provider
-    ? order[0]
-    : order[order.indexOf(screen) + 1];
+  return order[order.indexOf(screen) + 1];
 };
 
 // The provider choice has no screen before it; the first screen of the path goes back to it.
