@@ -16,8 +16,6 @@ export type Origin = (typeof ORIGINS)[keyof typeof ORIGINS];
 // The providers an application is sent to; "Set up payments later" never reaches Review.
 export type PaymentProvider = Exclude<Provider, typeof PROVIDER_IDS.later>;
 
-// A payment provider sends every answer from Review. Set up payments later sends only its subdomain, from
-// Create portal.
 export type ApplicationRequest =
   | { answers: SetupValues; origin: Origin; provider: PaymentProvider }
   | { origin: Origin; provider: typeof PROVIDER_IDS.later; subdomain: string };

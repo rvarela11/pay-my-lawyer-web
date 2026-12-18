@@ -55,8 +55,7 @@ const getPreviousScreen = (order: readonly ScreenId[], screen: ScreenId) =>
     ? null
     : (order[order.indexOf(screen) - 1] ?? SCREEN_IDS.provider);
 
-// The screen that sends everything: the one just before Portal (Review, or Subdomain for Set up payments
-// later).
+// The screen that sends everything: the one just before Portal.
 export const getSubmitScreen = (provider: Provider): ScreenId | undefined => {
   const order = getScreenOrder(provider);
 
