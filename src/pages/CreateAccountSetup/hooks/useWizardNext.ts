@@ -64,13 +64,13 @@ export const useWizardNext = ({
       return;
     }
 
-    // Review, or Subdomain on Set up payments later, where the request itself says if the name is taken.
+    // The screen before Portal sends the application.
     if (provider && screen === getSubmitScreen(provider)) {
       await submitApplication(screen);
       return;
     }
 
-    // Usio's Subdomain: the name is checked before the long screens.
+    // On any other Subdomain, check that the name is free before going on.
     if (
       screen === SCREEN_IDS.subdomain &&
       !(await check(forms.getForm(screen)))

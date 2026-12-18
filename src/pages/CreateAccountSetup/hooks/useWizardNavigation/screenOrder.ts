@@ -95,6 +95,7 @@ export const getScreenState = ({
   };
 };
 
+// The screen whose Next sends the application: the one before Portal on the provider's path.
 export const getSubmitScreen = (provider: Provider): ScreenId | undefined => {
   const order = getScreenOrder(provider);
 
