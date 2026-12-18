@@ -8,9 +8,6 @@ const CHECK_FAILED_MESSAGE =
   'We could not check your subdomain. Try again later.';
 const TAKEN_MESSAGE = 'That subdomain is already taken. Enter a different one.';
 
-const getSubdomain = (form: UseFormReturn<FieldValues>): string =>
-  form.getValues(SETUP_FIELDS.subdomain).trim();
-
 // Asking whether the subdomain is free: whether a check is running, and the error if it failed.
 export const useCheckSubdomain = () => {
   const { key } = useLocation();
@@ -20,12 +17,11 @@ export const useCheckSubdomain = () => {
   // The visit that's open now, or null once the wizard is closed.
   const openKey = useRef<string | null>(null);
 
-  // True when the subdomain is free. A taken one shows its error on the field. If the
-  // lawyer changed the name or left the screen meanwhile, the answer is ignored.
+  // True when the subdomain is free. A taken one shows its error on the field. The field is read-only
+  // while checking, so the name can't change; if the lawyer left the screen meanwhile, the answer is ignored.
   const check = async (form: UseFormReturn<FieldValues>): Promise<boolean> => {
-    const subdomain = getSubdomain(form);
-    const isOutdated = () =>
-      openKey.current !== key || getSubdomain(form) !== subdomain;
+    const subdomain: string = form.getValues(SETUP_FIELDS.subdomain).trim();
+    const isOutdated = () => openKey.current !== key;
 
     setCheckingOn(key);
     setFailedOn(null);

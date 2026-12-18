@@ -15,7 +15,7 @@ export const SubdomainScreen = () => {
   const subdomain = useWatch<SetupValues, typeof SETUP_FIELDS.subdomain>({
     name: SETUP_FIELDS.subdomain,
   });
-  const { submitError } = useSetupContext();
+  const { isSubmitting, submitError } = useSetupContext();
   const alertRef = useRef<HTMLDivElement>(null);
 
   // The loading button is disabled while checking, which drops focus to <body>. After a failed check,
@@ -37,7 +37,15 @@ export const SubdomainScreen = () => {
         format={toLowerCase}
         label='Subdomain'
         name={SETUP_FIELDS.subdomain}
-        slotProps={{ htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
+        // Read-only, not disabled, while the name is checked: it keeps focus, and the name can't change under
+        // the check.
+        slotProps={{
+          htmlInput: {
+            autoCapitalize: 'none',
+            readOnly: isSubmitting,
+            spellCheck: false,
+          },
+        }}
       />
       <Stack useFlexGap>
         <Typography component='p' variant='body2'>

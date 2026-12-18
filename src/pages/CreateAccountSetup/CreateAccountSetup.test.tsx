@@ -483,19 +483,20 @@ describe('CreateAccountSetup', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('ignores the check when the name changes meanwhile', async () => {
+    it('keeps the name from changing while checking', async () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
       await fillSubdomain(user);
+      const field = screen.getByLabelText('Subdomain');
       await clickNext(user);
-      await user.type(screen.getByLabelText('Subdomain'), 'x');
-      await finishCheck();
+      await user.type(field, 'x');
 
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        SUBDOMAIN_HEADING,
-      );
-      expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+      expect(field).toHaveValue('biglaw');
+      expect(field).toHaveAttribute('readonly');
+
+      await finishCheck();
+      await heading('Business details');
     });
 
     it('ignores the check after leaving the screen', async () => {
