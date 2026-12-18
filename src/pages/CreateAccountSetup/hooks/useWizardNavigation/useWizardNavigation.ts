@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router';
 import {
+  type ApplicationRequest,
   isPaymentProvider,
   ORIGINS,
 } from '@/pages/CreateAccountSetup/data/submitApplication.ts';
-import { FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
+import { FIELDS, SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { SCREEN_IDS, type ScreenId } from '@/pages/CreateAccountSetup/ids.ts';
 import {
   getScreenOrder,
@@ -11,15 +12,19 @@ import {
   SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
 import { setupSchema } from '@/pages/CreateAccountSetup/validation.ts';
-import { useCheckSubdomain } from '../useCheckSubdomain.ts';
+import { TAKEN_MESSAGE, useCheckSubdomain } from '../useCheckSubdomain.ts';
 import type { useSetupForms } from '../useSetupForms.ts';
 import type { useSetupProgress } from '../useSetupProgress.ts';
-import { useSubmitApplication } from '../useSubmitApplication.ts';
+import {
+  SUBMIT_RESULTS,
+  useSubmitApplication,
+} from '../useSubmitApplication.ts';
 import { checkScreen, refreshErrors } from './screenChecks.ts';
 import {
   getNextScreen,
   getScreensBeforeReview,
   getScreenState,
+  getSubmitScreen,
 } from './screenOrder.ts';
 
 type Options = {
@@ -28,8 +33,8 @@ type Options = {
   screen: ScreenId | null;
 };
 
-// Moving through the wizard: which screens are reachable, Next (or Back to review, or Submit application on
-// Review) and Back.
+// Moving through the wizard: which screens are reachable, Next (or Back to review, Submit application on
+// Review, or Create portal on Set up payments later's Subdomain) and Back.
 export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const navigate = useNavigate();
   const { check, checkError, isChecking } = useCheckSubdomain();
@@ -126,35 +131,69 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     await navigate(SCREENS[next].path);
   };
 
-  // Review's Next: send the answers, then move on and lock them.
+  // Another firm took the name since it was checked: show it on the Subdomain field, with every other answer
+  // kept. From Review, open Subdomain directly: goForward would re-run the schema and clear the error.
+  const showSubdomainTaken = async (current: ScreenId) => {
+    const isOnSubdomain = current === SCREEN_IDS.subdomain;
+
+    forms
+      .getForm(current)
+      .setError(
+        SETUP_FIELDS.subdomain,
+        { message: TAKEN_MESSAGE },
+        { shouldFocus: isOnSubdomain },
+      );
+
+    if (!isOnSubdomain) {
+      await navigate(SCREENS.subdomain.path);
+    }
+  };
+
+  // The last screen's Next: send it (every answer, or only the subdomain for Set up payments later), then
+  // move on and lock what was sent.
   const submitApplication = async (current: ScreenId) => {
-    if (isSubmitting || !isPaymentProvider(provider)) {
+    if (isSubmitting || !provider) {
       return;
     }
 
-    // Review can be reopened with the browser's Back button after an earlier screen was broken, so
-    // check every screen again before sending.
-    const order = getScreenOrder(provider);
+    const form = forms.getForm(current);
+    let request: ApplicationRequest;
 
-    if (
-      await openFirstFailing(
-        current,
-        order.slice(0, order.indexOf(SCREEN_IDS.review)),
-      )
-    ) {
-      return;
+    if (isPaymentProvider(provider)) {
+      // Review can be reopened with the browser's Back button after an earlier screen was broken, so
+      // check every screen again before sending.
+      const order = getScreenOrder(provider);
+
+      if (
+        await openFirstFailing(
+          current,
+          order.slice(0, order.indexOf(SCREEN_IDS.review)),
+        )
+      ) {
+        return;
+      }
+
+      request = {
+        // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
+        // Every screen passed above, so parse() does not throw.
+        answers: setupSchema.parse(form.getValues()),
+        origin: ORIGINS.landing,
+        provider,
+      };
+    } else {
+      request = {
+        origin: ORIGINS.landing,
+        provider,
+        subdomain: form.getValues(SETUP_FIELDS.subdomain).trim(),
+      };
     }
 
-    const sent = await submit({
-      // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
-      // Every screen passed above, so parse() does not throw.
-      answers: setupSchema.parse(forms.getForm(current).getValues()),
-      origin: ORIGINS.landing,
-      provider,
-    });
+    const result = await submit(request);
 
-    if (sent) {
+    if (result === SUBMIT_RESULTS.sent) {
       await goForward(current, { submitted: true });
+    } else if (result === SUBMIT_RESULTS.subdomainTaken) {
+      await showSubdomainTaken(current);
     }
   };
 
@@ -169,14 +208,19 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
       return;
     }
 
+    const isSubmitScreen = !!provider && screen === getSubmitScreen(provider);
+
+    // The name is checked before the long screens. A screen that sends it doesn't check first: the request
+    // says if the name is taken.
     if (
       screen === SCREEN_IDS.subdomain &&
+      !isSubmitScreen &&
       !(await check(forms.getForm(screen)))
     ) {
       return;
     }
 
-    if (screen === SCREEN_IDS.review) {
+    if (isSubmitScreen) {
       await submitApplication(screen);
     } else if (returnsToReview) {
       await goBackToReview(screen);

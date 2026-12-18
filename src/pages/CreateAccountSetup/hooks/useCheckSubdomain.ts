@@ -6,7 +6,8 @@ import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 
 const CHECK_FAILED_MESSAGE =
   'We could not check your subdomain. Try again later.';
-const TAKEN_MESSAGE = 'That subdomain is already taken. Enter a different one.';
+export const TAKEN_MESSAGE =
+  'That subdomain is already taken. Enter a different one.';
 
 // Asking whether the subdomain is free: whether a check is running, and the error if it failed.
 export const useCheckSubdomain = () => {

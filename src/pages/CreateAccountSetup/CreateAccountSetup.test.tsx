@@ -21,6 +21,7 @@ import './screens/AboutScreen/AboutScreen.tsx';
 import './screens/OwnersScreen/OwnersScreen.tsx';
 import { getScreenOrder, SCREENS } from './steps.ts';
 
+const LATER = 'Set up payments later';
 const PROVIDER_HEADING = 'How would you like to get paid?';
 const SUBDOMAIN_HEADING = 'Choose your subdomain';
 
@@ -176,13 +177,29 @@ const passSubdomain = async (
   await finishCheck();
 };
 
-// From the provider choice, picks one and moves past Subdomain.
+// Set up payments later's Subdomain screen: fills it, presses Create portal and runs out its one request.
+const createPortal = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name?: string,
+) => {
+  await fillSubdomain(user, name);
+  await user.click(screen.getByRole('button', { name: 'Create portal' }));
+  await sendApplication();
+};
+
+// From the provider choice, picks one and moves past Subdomain (creating the portal on Set up payments
+// later).
 const startPath = async (
   user: ReturnType<typeof userEvent.setup>,
   label: string,
 ) => {
   await chooseProvider(user, label);
-  await passSubdomain(user);
+
+  if (label === LATER) {
+    await createPortal(user);
+  } else {
+    await passSubdomain(user);
+  }
 };
 
 // Fills every field in the owner dialog.
@@ -337,19 +354,98 @@ describe('CreateAccountSetup', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('sends Set up payments later to Subdomain, then Portal, and back', async () => {
-    const { user } = renderWizard();
+  describe('set up payments later', () => {
+    it('creates the portal and locks the subdomain', async () => {
+      const { router, user } = renderWizard();
 
-    await startPath(user, 'Set up payments later');
-    await heading('Portal');
-    await clickBack(user);
-    await heading(SUBDOMAIN_HEADING);
+      await chooseProvider(user, LATER);
+      await heading(SUBDOMAIN_HEADING);
 
-    expect(screen.getByLabelText('Subdomain')).toHaveValue('biglaw');
+      expect(
+        screen.queryByRole('button', { name: 'Next' }),
+      ).not.toBeInTheDocument();
 
-    await clickBack(user);
+      await createPortal(user);
 
-    expect(await heading(PROVIDER_HEADING)).toBeInTheDocument();
+      expect(await heading('Portal')).toHaveFocus();
+      expect(
+        screen.queryByRole('button', { name: 'Back' }),
+      ).not.toBeInTheDocument();
+
+      for (const path of [PATHS.setupSubdomain, PATHS.setupProvider]) {
+        await act(() => router.navigate(path));
+
+        expect(await heading('Portal')).toBeInTheDocument();
+      }
+    });
+
+    it('creates the portal with one request', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, LATER);
+      await fillSubdomain(user);
+      await user.click(screen.getByRole('button', { name: 'Create portal' }));
+      await act(() => vi.advanceTimersByTimeAsync(DELAY_MS));
+
+      // Well under a second wait, so a check before the request would still be running.
+      await waitFor(
+        () =>
+          expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            'Portal',
+          ),
+        { timeout: 100 },
+      );
+    });
+
+    it('ignores a second Enter while creating the portal', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, LATER);
+      await fillSubdomain(user);
+      await user.keyboard('{Enter}');
+      await user.keyboard('{Enter}');
+
+      expect(
+        screen.getByRole('button', { name: /Create portal/ }),
+      ).toBeDisabled();
+
+      await sendApplication();
+
+      expect(await heading('Portal')).toHaveFocus();
+    });
+
+    it('shows a taken name on the field', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, LATER);
+      await createPortal(user, 'late');
+
+      const field = screen.getByLabelText('Subdomain');
+
+      await waitFor(() =>
+        expect(field).toHaveAccessibleDescription(
+          'That subdomain is already taken. Enter a different one.',
+        ),
+      );
+      expect(field).toHaveFocus();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('shows an alert when the portal could not be created', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, LATER);
+      await createPortal(user, 'fail');
+
+      const alert = await screen.findByRole('alert');
+
+      expect(alert).toHaveTextContent(
+        'We could not create your portal. Try again later.',
+      );
+      expect(alert).toHaveFocus();
+      expect(screen.getByLabelText('Subdomain')).toHaveValue('fail');
+      expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+    });
   });
 
   describe('subdomain', () => {
@@ -965,9 +1061,7 @@ describe('CreateAccountSetup', () => {
       await clickBack(user);
       await heading(SUBDOMAIN_HEADING);
       await clickBack(user);
-      await startPath(user, 'Set up payments later');
-      await heading('Portal');
-      await clickBack(user);
+      await chooseProvider(user, LATER);
       await heading(SUBDOMAIN_HEADING);
       await clickBack(user);
       await startPath(user, provider);
@@ -1575,6 +1669,45 @@ describe('CreateAccountSetup', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('returns to Subdomain when the name is taken at submit', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, provider);
+      await passSubdomain(user, 'late');
+      await heading('Business details');
+      await passBusinessDetails(user);
+      await heading('Beneficial owners');
+      await clickNext(user);
+      await heading('Review & submit');
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+      await sendApplication();
+
+      expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
+      expect(screen.getByLabelText('Subdomain')).toHaveAccessibleDescription(
+        'That subdomain is already taken. Enter a different one.',
+      );
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      await user.clear(screen.getByLabelText('Subdomain'));
+      await paste(user, 'Subdomain', 'biglaw');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+      await finishCheck();
+      await heading('Review & submit');
+
+      expect(
+        valueOf(section('Business details'), 'Legal business name'),
+      ).toHaveTextContent('Demo Law PLLC');
+
+      await user.click(
+        screen.getByRole('button', { name: 'Submit application' }),
+      );
+      await sendApplication();
+
+      expect(await heading(afterReview)).toBeInTheDocument();
+    });
+
     it('shows an error and keeps the answers when sending fails', async () => {
       const { user } = await toReview();
 
@@ -1879,9 +2012,7 @@ describe('CreateAccountSetup', () => {
       await act(() => router.navigate(-1));
       await heading(SUBDOMAIN_HEADING);
       await act(() => router.navigate(-1));
-      await startPath(user, 'Set up payments later');
-      await heading('Portal');
-      await act(() => router.navigate(-1));
+      await chooseProvider(user, LATER);
       await heading(SUBDOMAIN_HEADING);
       await act(() => router.navigate(-1));
       await startPath(user, 'Usio');

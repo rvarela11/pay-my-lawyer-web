@@ -16,7 +16,13 @@ import { useSetupForms } from './hooks/useSetupForms.ts';
 import { useSetupProgress } from './hooks/useSetupProgress.ts';
 import { useWizardNavigation } from './hooks/useWizardNavigation/useWizardNavigation.ts';
 import { type ScreenId, TITLE_ID } from './ids.ts';
-import { getScreenByPath, getStagePosition, SCREENS, STAGES } from './steps.ts';
+import {
+  getNextLabel,
+  getScreenByPath,
+  getStagePosition,
+  SCREENS,
+  STAGES,
+} from './steps.ts';
 
 export const CreateAccountSetup = () => {
   const { pathname } = useLocation();
@@ -40,7 +46,7 @@ export const CreateAccountSetup = () => {
   const position = screen ? getStagePosition(provider, screen) : null;
   const nextLabel = returnsToReview
     ? 'Back to review'
-    : screen && SCREENS[screen].nextLabel;
+    : screen && getNextLabel(screen, provider);
   // The second click of a double-click (detail 2) would skip the screen that just opened.
   const handleNextClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (event.detail > 1) {

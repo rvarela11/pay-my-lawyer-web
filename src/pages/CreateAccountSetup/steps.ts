@@ -127,6 +127,15 @@ export const getScreenOrder = (provider: Provider): ScreenId[] =>
     ? [SCREEN_IDS.subdomain, SCREEN_IDS.portal]
     : STAGES[provider].flatMap((stage) => stage.screens);
 
+// The main button's label. On Set up payments later, Subdomain's button creates the portal.
+export const getNextLabel = (
+  screen: ScreenId,
+  provider: Provider | null,
+): string | null =>
+  provider === PROVIDER_IDS.later && screen === SCREEN_IDS.subdomain
+    ? 'Create portal'
+    : SCREENS[screen].nextLabel;
+
 export const getStagePosition = (
   provider: Provider | null,
   screen: ScreenId,
