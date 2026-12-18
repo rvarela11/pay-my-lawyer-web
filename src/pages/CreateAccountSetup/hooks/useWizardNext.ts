@@ -25,23 +25,23 @@ import type { useWizardNavigation } from './useWizardNavigation/useWizardNavigat
 
 type Options = {
   forms: ReturnType<typeof useSetupForms>;
-  navigation: ReturnType<typeof useWizardNavigation>;
   provider: Provider | null;
   screen: ScreenId | null;
+  wizardNavigation: ReturnType<typeof useWizardNavigation>;
 };
 
 // What Next does on this screen (or Back to review, or Submit application on Review): check its answers,
 // then decide which screen to open. Opening it is useWizardNavigation's job.
 export const useWizardNext = ({
   forms,
-  navigation,
   provider,
   screen,
+  wizardNavigation,
 }: Options) => {
   const { check, checkError, isChecking } = useCheckSubdomain();
   const { isSubmitting, submit, submitError } = useSubmitApplication();
   const { goToFirstScreen, goToNextScreen, goToScreen, returnsToReview } =
-    navigation;
+    wizardNavigation;
 
   const handleNext = async () => {
     if (

@@ -28,13 +28,13 @@ export const CreateAccountSetup = () => {
   const forms = useSetupForms();
   const progress = useSetupProgress();
   const { furthest, provider } = progress;
-  const navigation = useWizardNavigation({ forms, progress, screen });
-  const { goToPreviousScreen, isReachable, returnsToReview } = navigation;
+  const wizardNavigation = useWizardNavigation({ forms, progress, screen });
+  const { goToPreviousScreen, isReachable, returnsToReview } = wizardNavigation;
   const { handleNext, isSubmitting, submitError } = useWizardNext({
     forms,
-    navigation,
     provider,
     screen,
+    wizardNavigation,
   });
 
   const form = forms.getForm(screen);
