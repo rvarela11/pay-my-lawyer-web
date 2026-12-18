@@ -114,6 +114,12 @@ export const STAGES: Record<Provider, readonly Stage[]> = {
   ],
 };
 
+// The screen whose Next sends the application, on each provider's path.
+export const SUBMIT_SCREENS = {
+  [PROVIDER_IDS.later]: SCREEN_IDS.subdomain,
+  [PROVIDER_IDS.usio]: SCREEN_IDS.review,
+} as const satisfies Record<Provider, ScreenId>;
+
 // The main button's label: the provider's override, otherwise the screen's own.
 export const getNextLabel = (
   screen: ScreenId,

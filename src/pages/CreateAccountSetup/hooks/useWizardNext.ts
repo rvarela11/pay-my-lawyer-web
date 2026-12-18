@@ -8,6 +8,7 @@ import {
 import {
   getScreenOrder,
   isProvider,
+  SUBMIT_SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
 import { setSubdomainTaken, useCheckSubdomain } from './useCheckSubdomain.ts';
 import type { useSetupForms } from './useSetupForms.ts';
@@ -19,10 +20,7 @@ import {
   checkScreen,
   findFirstFailingScreen,
 } from './useWizardNavigation/screenChecks.ts';
-import {
-  getScreensBeforeReview,
-  getSubmitScreen,
-} from './useWizardNavigation/screenOrder.ts';
+import { getScreensBeforeReview } from './useWizardNavigation/screenOrder.ts';
 import type { useWizardNavigation } from './useWizardNavigation/useWizardNavigation.ts';
 
 type Options = {
@@ -65,7 +63,7 @@ export const useWizardNext = ({
     }
 
     // The screen before Portal sends the application.
-    if (provider && screen === getSubmitScreen(provider)) {
+    if (provider && screen === SUBMIT_SCREENS[provider]) {
       await submitApplication(screen);
       return;
     }

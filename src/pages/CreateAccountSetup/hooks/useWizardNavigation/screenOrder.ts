@@ -94,10 +94,3 @@ export const getScreenState = ({
     returnsToReview: canReturnToReview(order, screen, furthest),
   };
 };
-
-// The screen whose Next sends the application: the one before Portal on the provider's path.
-export const getSubmitScreen = (provider: Provider): ScreenId | undefined => {
-  const order = getScreenOrder(provider);
-
-  return order[order.indexOf(SCREEN_IDS.portal) - 1];
-};
