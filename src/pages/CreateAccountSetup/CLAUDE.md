@@ -3,7 +3,7 @@
 ## How it flows
 
 - `CreateAccountSetup.tsx` is the layout. It renders the step indicator, the current screen (`<Outlet />`) inside one `<form>`, and Back/Next.
-- The provider choice (`ProviderScreen`, its own small form in `validation.ts`) picks the path. Usio goes through one shared path up to Review (Subdomain, Business details, About you, Beneficial owners, Review & submit: `SHARED_STAGES`); a provider only decides the screens after Review, so another one can be added later with its own `STAGES` entry. `steps.ts` defines every screen in `SCREENS` (path, title, the fields Next checks) and each provider's order in `STAGES`. Order always comes from `STAGES`, never from numbers. "Later" asks only for the subdomain: its button reads "Create portal" (`getNextLabel`) and sends it, then opens Portal.
+- The provider choice (`ProviderScreen`, its own small form in `validation.ts`) picks the path. Usio asks Subdomain, Business details, About you, Beneficial owners and Review & submit, then opens Portal (its `STAGES` entry). Every screen up to Review uses the shared form, so another provider would reuse them and only decide its screens after Review. `steps.ts` defines every screen in `SCREENS` (path, title, the fields Next checks) and each provider's order in `STAGES`. Order always comes from `STAGES`, never from numbers. "Later" asks only for the subdomain: its button reads "Create portal" (`NEXT_LABEL_OVERRIDES`, read by `getNextLabel`) and sends it, then opens Portal.
 - The answers live in one React Hook Form, the setup form (`setupSchema`), created in `hooks/useSetupForms.ts` beside the provider choice's form. Both live in the layout, so answers survive moving between screens.
 - Two hooks run Back and Next. `hooks/useWizardNavigation/useWizardNavigation.ts` only opens screens, one outcome per function (`goToFirstScreen`, `goToNextScreen`, `goToPreviousScreen`, `goToScreen`), and says which screens are reachable. `hooks/useWizardNext.ts` decides what Next does on each screen and calls those; navigation never calls it back.
 - Next (`handleNext` in `useWizardNext`) validates only the current screen's `fields` with `trigger`, marks them touched, then moves on and records the furthest screen reached. Opening a screen past that redirects to the furthest one. On Usio's Subdomain, Next also asks whether the name is free (`hooks/useCheckSubdomain.ts`), through the JSON fake in `data/checkSubdomain.ts` until the backend has an endpoint (#142): `taken`, `admin`, `pay` and `www` are taken (`TAKEN_SUBDOMAINS`; Create portal finds them taken too), `error` fails. Back to the provider choice keeps every answer; picking another provider restarts progress at Subdomain.
@@ -20,13 +20,13 @@
 ## Adding a screen
 
 1. Add its id to `SCREEN_IDS` (`ids.ts`) and its path to `PATHS` (`src/routes/paths.ts`).
-2. Add it to `SCREENS` and to `STAGES` in `steps.ts`: `SHARED_STAGES` for a screen every path asks, or a provider's own stages after Review.
+2. Add it to `SCREENS` and to each provider's `STAGES` that asks it, in `steps.ts`.
 3. Add its fields to `SETUP_FIELDS` and a `<SCREEN>_FIELDS` list in `fields.ts`, and its rules to `setupSchema` in `validation.ts`.
 4. Create the screen in `screens/` and register it in `createAccountSetupRoute.tsx` (lazily if it uses the date picker).
 
 ## Adding a provider
 
-Add its id to `PROVIDER_IDS`, its option to `PROVIDER_OPTIONS` (`ProviderScreen`), and its `STAGES`: `SHARED_STAGES` followed by its own screens after Review. It uses the shared form, so there's no form or schema to add.
+Add its id to `PROVIDER_IDS`, its option to `PROVIDER_OPTIONS` (`ProviderScreen`), and its `STAGES`: Usio's stages up to Review followed by its own screens after Review. If a third path needs the same stages, pull them into a shared list then (rule of three). It uses the shared form, so there's no form or schema to add.
 
 ## Gotchas
 

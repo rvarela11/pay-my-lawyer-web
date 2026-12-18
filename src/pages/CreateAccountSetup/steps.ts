@@ -23,13 +23,22 @@ type Screen = {
   // redirects to the furthest screen.
   lockedAfterSubmit: boolean;
   // The main button's label; null means the screen has no main button (Portal ends the wizard).
-  // Back to review replaces it at runtime once Review has been reached.
+  // NEXT_LABEL_OVERRIDES replaces it on one provider's path, and Back to review replaces it at runtime once
+  // Review has been reached.
   nextLabel: string | null;
   path: string;
   title: string;
 };
 
 export type Stage = { label: string; screens: readonly ScreenId[] };
+
+// A screen's main button label on one provider's path, where it differs from SCREENS. On Set up payments
+// later, Subdomain's button creates the portal.
+const NEXT_LABEL_OVERRIDES: Partial<
+  Record<Provider, Partial<Record<ScreenId, string>>>
+> = {
+  [PROVIDER_IDS.later]: { [SCREEN_IDS.subdomain]: 'Create portal' },
+};
 
 // Every screen, by id. Order and grouping come from STAGES, never from numbers.
 export const SCREENS: Record<ScreenId, Screen> = {
@@ -91,36 +100,28 @@ export const SCREENS: Record<ScreenId, Screen> = {
   },
 };
 
-// The questions every provider asks up to Review. Read by STAGES below while the module loads, so it
-// comes first.
-const SHARED_STAGES: readonly Stage[] = [
-  { label: 'Subdomain', screens: [SCREEN_IDS.subdomain] },
-  {
-    label: 'Business details',
-    screens: [SCREEN_IDS.business, SCREEN_IDS.about],
-  },
-  { label: 'Beneficial owners', screens: [SCREEN_IDS.owners] },
-  { label: 'Review & submit', screens: [SCREEN_IDS.review] },
-];
-
-// The stages each path shows in the step indicator: the shared ones, then each provider's own.
-// "later" has no indicator.
+// The stages each path shows in the step indicator. "later" has no indicator.
 export const STAGES: Record<Provider, readonly Stage[]> = {
   [PROVIDER_IDS.later]: [],
   [PROVIDER_IDS.usio]: [
-    ...SHARED_STAGES,
+    { label: 'Subdomain', screens: [SCREEN_IDS.subdomain] },
+    {
+      label: 'Business details',
+      screens: [SCREEN_IDS.business, SCREEN_IDS.about],
+    },
+    { label: 'Beneficial owners', screens: [SCREEN_IDS.owners] },
+    { label: 'Review & submit', screens: [SCREEN_IDS.review] },
     { label: 'Portal', screens: [SCREEN_IDS.portal] },
   ],
 };
 
-// The main button's label. On Set up payments later, Subdomain's button creates the portal.
+// The main button's label: the provider's override, otherwise the screen's own.
 export const getNextLabel = (
   screen: ScreenId,
   provider: Provider | null,
 ): string | null =>
-  provider === PROVIDER_IDS.later && screen === SCREEN_IDS.subdomain
-    ? 'Create portal'
-    : SCREENS[screen].nextLabel;
+  (provider && NEXT_LABEL_OVERRIDES[provider]?.[screen]) ??
+  SCREENS[screen].nextLabel;
 
 export const getScreenByPath = (pathname: string): ScreenId | null => {
   const match = Object.entries(SCREENS).find(
