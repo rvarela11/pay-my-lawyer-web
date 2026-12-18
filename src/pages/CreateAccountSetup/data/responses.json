@@ -1,4 +1,6 @@
 {
   "serverError": { "body": "Internal error", "status": 500 },
+  "subdomainAvailable": { "body": { "available": true }, "status": 200 },
+  "subdomainTaken": { "body": { "available": false }, "status": 200 },
   "success": { "body": "OK", "status": 200 }
 }

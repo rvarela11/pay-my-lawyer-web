@@ -1,7 +1,9 @@
 import { Alert, Stack, Typography } from '@mui/material';
+import { useEffect, useRef } from 'react';
 import { useWatch } from 'react-hook-form';
 import { FormTextField } from '@/pages/CreateAccountSetup/components/form/FormTextField/FormTextField.tsx';
 import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
+import { useSetupContext } from '@/pages/CreateAccountSetup/hooks/useSetupContext.ts';
 import { getPortalAddress } from '@/pages/CreateAccountSetup/portalAddress.ts';
 import type { SetupValues } from '@/pages/CreateAccountSetup/validation.ts';
 import { toLowerCase } from '@/utils/toLowerCase.ts';
@@ -13,6 +15,16 @@ export const SubdomainScreen = () => {
   const subdomain = useWatch<SetupValues, typeof SETUP_FIELDS.subdomain>({
     name: SETUP_FIELDS.subdomain,
   });
+  const { isSubmitting, submitError } = useSetupContext();
+  const alertRef = useRef<HTMLDivElement>(null);
+
+  // The loading button is disabled while checking, which drops focus to <body>. After a failed check,
+  // move focus to the alert so keyboard and screen reader users hear it (WCAG 2.4.3).
+  useEffect(() => {
+    if (submitError) {
+      alertRef.current?.focus();
+    }
+  }, [submitError]);
 
   return (
     <Stack spacing={3} useFlexGap>
@@ -25,7 +37,15 @@ export const SubdomainScreen = () => {
         format={toLowerCase}
         label='Subdomain'
         name={SETUP_FIELDS.subdomain}
-        slotProps={{ htmlInput: { autoCapitalize: 'none', spellCheck: false } }}
+        // Read-only, not disabled, while the name is checked: it keeps focus, and the name can't change under
+        // the check.
+        slotProps={{
+          htmlInput: {
+            autoCapitalize: 'none',
+            readOnly: isSubmitting,
+            spellCheck: false,
+          },
+        }}
       />
       <Stack useFlexGap>
         <Typography component='p' variant='body2'>
@@ -35,6 +55,11 @@ export const SubdomainScreen = () => {
           {getPortalAddress(subdomain.trim() || EXAMPLE_SUBDOMAIN)}
         </Typography>
       </Stack>
+      {submitError && (
+        <Alert ref={alertRef} severity='error' tabIndex={-1}>
+          {submitError}
+        </Alert>
+      )}
     </Stack>
   );
 };

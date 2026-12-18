@@ -12,6 +12,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PATHS } from '@/routes/paths.ts';
 import { CREATE_ACCOUNT_SETUP_ROUTE } from './createAccountSetupRoute.tsx';
+import { CHECK_DELAY_MS } from './data/checkSubdomain.ts';
 import { DELAY_MS } from './data/submitApplication.ts';
 import { PROVIDER_IDS, SCREEN_IDS } from './ids.ts';
 // The About you and Beneficial owners screens load on demand. Importing them here loads their code
@@ -162,12 +163,17 @@ const fillSubdomain = async (
   }
 };
 
+// Runs out the fake check's delay, so it resolves without waiting in real time.
+const finishCheck = () =>
+  act(() => vi.advanceTimersByTimeAsync(CHECK_DELAY_MS));
+
 const passSubdomain = async (
   user: ReturnType<typeof userEvent.setup>,
   name?: string,
 ) => {
   await fillSubdomain(user, name);
   await clickNext(user);
+  await finishCheck();
 };
 
 // From the provider choice, picks one and moves past Subdomain.
@@ -413,8 +419,102 @@ describe('CreateAccountSetup', () => {
       expect(screen.getByText('biglaw.paymylawyer.cc')).toBeInTheDocument();
 
       await clickNext(user);
+      await finishCheck();
 
       expect(await heading('Business details')).toBeInTheDocument();
+    });
+
+    it.each(['taken', 'www'])('says "%s" is taken', async (name) => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await passSubdomain(user, name);
+
+      const field = screen.getByLabelText('Subdomain');
+
+      expect(field).toHaveAccessibleDescription(
+        'That subdomain is already taken. Enter a different one.',
+      );
+      expect(field).toHaveFocus();
+
+      await user.type(field, 'x');
+
+      await waitFor(() => expect(field).not.toHaveAccessibleDescription());
+
+      await clickNext(user);
+      await finishCheck();
+
+      expect(await heading('Business details')).toBeInTheDocument();
+    });
+
+    it('shows an alert when the check fails, and Next checks again', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await passSubdomain(user, 'error');
+
+      const alert = await screen.findByRole('alert');
+
+      expect(alert).toHaveTextContent(
+        'We could not check your subdomain. Try again later.',
+      );
+      expect(alert).toHaveFocus();
+      expect(screen.getByLabelText('Subdomain')).toHaveValue('error');
+
+      await clickNext(user);
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      await finishCheck();
+
+      expect(await screen.findByRole('alert')).toHaveFocus();
+    });
+
+    it('closes Next and Back while checking', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await fillSubdomain(user);
+      await clickNext(user);
+
+      expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled();
+      expect(
+        screen.queryByRole('button', { name: 'Back' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('keeps the name from changing while checking', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await fillSubdomain(user);
+      const field = screen.getByLabelText('Subdomain');
+      await clickNext(user);
+      await user.type(field, 'x');
+
+      expect(field).toHaveValue('biglaw');
+      expect(field).toHaveAttribute('readonly');
+
+      await finishCheck();
+      await heading('Business details');
+    });
+
+    it('ignores the check after leaving the screen', async () => {
+      const { router, user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await fillSubdomain(user);
+      await clickNext(user);
+      await act(() => router.navigate(-1));
+      await heading(PROVIDER_HEADING);
+
+      expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+
+      await finishCheck();
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        PROVIDER_HEADING,
+      );
     });
   });
 
@@ -1326,6 +1426,28 @@ describe('CreateAccountSetup', () => {
       expect(screen.getByLabelText('Subdomain')).toHaveValue('biglaw');
     });
 
+    it('checks a subdomain changed from Review', async () => {
+      const { user } = await toReview();
+
+      await user.click(screen.getByRole('link', { name: 'Edit subdomain' }));
+      await fillSubdomain(user, 'taken');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+      await finishCheck();
+
+      expect(screen.getByLabelText('Subdomain')).toHaveAccessibleDescription(
+        'That subdomain is already taken. Enter a different one.',
+      );
+
+      await fillSubdomain(user, 'smalllaw');
+      await user.click(screen.getByRole('button', { name: 'Back to review' }));
+      await finishCheck();
+      await heading('Review & submit');
+
+      expect(valueOf(section('Subdomain'), 'Portal address')).toHaveTextContent(
+        'smalllaw.paymylawyer.cc',
+      );
+    });
+
     it('Edit beneficial owners opens the owners screen', async () => {
       const { user } = await toReview([{ ownership: '40' }]);
 
@@ -1634,8 +1756,11 @@ describe('CreateAccountSetup', () => {
         const current = title().textContent;
 
         if (current === SUBDOMAIN_HEADING) {
-          await fillSubdomain(user);
-        } else if (current === 'Business details') {
+          await passSubdomain(user);
+          continue;
+        }
+
+        if (current === 'Business details') {
           await fillBusiness(user);
         } else if (current === 'About you') {
           await fillAbout(user);
