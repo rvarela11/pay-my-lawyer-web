@@ -15,6 +15,7 @@ import type { SetupContext } from './hooks/useSetupContext.ts';
 import { useSetupForms } from './hooks/useSetupForms.ts';
 import { useSetupProgress } from './hooks/useSetupProgress.ts';
 import { useWizardNavigation } from './hooks/useWizardNavigation/useWizardNavigation.ts';
+import { useWizardNext } from './hooks/useWizardNext.ts';
 import { type ScreenId, TITLE_ID } from './ids.ts';
 import {
   getNextLabel,
@@ -33,14 +34,14 @@ export const CreateAccountSetup = () => {
   const forms = useSetupForms();
   const progress = useSetupProgress();
   const { furthest, provider } = progress;
-  const {
-    goToPreviousScreen,
-    handleNext,
-    isReachable,
-    isSubmitting,
-    returnsToReview,
-    submitError,
-  } = useWizardNavigation({ forms, progress, screen });
+  const wizardNavigation = useWizardNavigation({ forms, progress, screen });
+  const { goToPreviousScreen, isReachable, returnsToReview } = wizardNavigation;
+  const { handleNext, isSubmitting, submitError } = useWizardNext({
+    forms,
+    provider,
+    screen,
+    wizardNavigation,
+  });
 
   const form = forms.getForm(screen);
   const position = screen ? getStagePosition(provider, screen) : null;

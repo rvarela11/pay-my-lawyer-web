@@ -24,6 +24,20 @@ export const checkScreen = async (
   return isValid;
 };
 
+// The first of these screens whose answers fail, or null. It opens nothing.
+export const findFirstFailingScreen = async (
+  form: UseFormReturn<FieldValues>,
+  screens: readonly ScreenId[],
+): Promise<ScreenId | null> => {
+  for (const screen of screens) {
+    if (!(await checkScreen(form, screen, { focus: false }))) {
+      return screen;
+    }
+  }
+
+  return null;
+};
+
 // Next checks fields without submitting, so mark them touched: onTouched then re-checks each change
 // and clears an error as soon as it's fixed.
 export const markTouched = (
