@@ -17,7 +17,7 @@ export const ORIGINS = {
 
 export type Origin = (typeof ORIGINS)[keyof typeof ORIGINS];
 
-// The providers an application is sent to; "Set up payments later" never reaches Review.
+// The providers that send every answer; the others send only the subdomain.
 export type PaymentProvider = Exclude<Provider, typeof PROVIDER_IDS.later>;
 
 export type ApplicationRequest =
@@ -26,7 +26,7 @@ export type ApplicationRequest =
 
 export type ApplicationResponse = { body: string; status: number };
 
-// What a path sends: every answer for a payment provider, only the subdomain for Set up payments later.
+// What a path sends: every answer for a payment provider, otherwise only the subdomain.
 // The answers go through the schema, so they're typed and sent the way they were checked (trimmed); every
 // screen passed before sending, so parse() does not throw.
 export const buildApplicationRequest = (
@@ -45,9 +45,8 @@ const isPaymentProvider = (provider: Provider): provider is PaymentProvider =>
   provider !== PROVIDER_IDS.later;
 
 // A stand-in for the backend until it's connected (#43, #143). These can be tried by hand: the subdomain
-// late was taken since it was checked (and Create portal, which isn't checked first, finds every
-// TAKEN_SUBDOMAINS name taken), the subdomain fail and an About you email of error@example.com
-// return the server error.
+// late, or any TAKEN_SUBDOMAINS name, comes back taken; the subdomain fail and an About you email of
+// error@example.com return the server error.
 export const submitApplication = async (
   request: ApplicationRequest,
 ): Promise<ApplicationResponse> => {

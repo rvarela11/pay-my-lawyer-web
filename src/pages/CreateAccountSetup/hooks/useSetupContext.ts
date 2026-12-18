@@ -1,9 +1,9 @@
 import { useOutletContext } from 'react-router';
 
 // What the wizard layout shares with its screens through <Outlet context>.
-// isSubmitting: the application or Create portal is on its way, or the subdomain is being checked, so
-// Review's Edit links are closed.
-// submitError: why the last submit, Create portal or check failed, shown on Review or Subdomain.
+// isSubmitting: the application is on its way, or the subdomain is being checked, so Review's Edit links
+// are closed.
+// submitError: why the last send or check failed, shown on the screen it happened on.
 export type SetupContext = {
   isSubmitting: boolean;
   submitError: string | null;

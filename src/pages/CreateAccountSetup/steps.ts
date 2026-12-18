@@ -32,8 +32,7 @@ type Screen = {
 
 export type Stage = { label: string; screens: readonly ScreenId[] };
 
-// A screen's main button label on one provider's path, where it differs from SCREENS. On Set up payments
-// later, Subdomain's button creates the portal.
+// A screen's main button label on one provider's path, where it differs from SCREENS.
 const NEXT_LABEL_OVERRIDES: Partial<
   Record<Provider, Partial<Record<ScreenId, string>>>
 > = {
@@ -100,7 +99,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
   },
 };
 
-// The stages each path shows in the step indicator. "later" has no indicator.
+// The stages each path shows in the step indicator. A path with no stages shows no indicator.
 export const STAGES: Record<Provider, readonly Stage[]> = {
   [PROVIDER_IDS.later]: [],
   [PROVIDER_IDS.usio]: [

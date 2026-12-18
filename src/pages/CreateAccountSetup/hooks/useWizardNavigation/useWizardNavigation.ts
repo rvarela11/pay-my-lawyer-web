@@ -40,8 +40,8 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   };
 
   // Opens the next screen and records it as the furthest reached. submitted: the application was just
-  // sent, so the lock starts as the next screen opens (any earlier and Review would close while it's
-  // still showing).
+  // sent, so the lock starts as the next screen opens (any earlier and the screen that sent would close
+  // while it's still showing).
   const goToNextScreen = async (
     current: ScreenId,
     { submitted: justSubmitted = false } = {},

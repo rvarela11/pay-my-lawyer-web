@@ -21,8 +21,7 @@ export const SUBMIT_RESULTS = {
 
 export type SubmitResult = (typeof SUBMIT_RESULTS)[keyof typeof SUBMIT_RESULTS];
 
-// Sending the application from Review, or Create portal for Set up payments later: whether it's on its
-// way, and the error if it failed.
+// Sending the application: whether it's on its way, and the error if it failed.
 export const useSubmitApplication = () => {
   const { key } = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
