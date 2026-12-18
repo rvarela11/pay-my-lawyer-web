@@ -15,6 +15,7 @@ import type { SetupContext } from './hooks/useSetupContext.ts';
 import { useSetupForms } from './hooks/useSetupForms.ts';
 import { useSetupProgress } from './hooks/useSetupProgress.ts';
 import { useWizardNavigation } from './hooks/useWizardNavigation/useWizardNavigation.ts';
+import { useWizardNext } from './hooks/useWizardNext.ts';
 import { type ScreenId, TITLE_ID } from './ids.ts';
 import { getScreenByPath, getStagePosition, SCREENS, STAGES } from './steps.ts';
 
@@ -27,14 +28,14 @@ export const CreateAccountSetup = () => {
   const forms = useSetupForms();
   const progress = useSetupProgress();
   const { furthest, provider } = progress;
-  const {
-    goBack,
-    goNext,
-    isReachable,
-    isSubmitting,
-    returnsToReview,
-    submitError,
-  } = useWizardNavigation({ forms, progress, screen });
+  const navigation = useWizardNavigation({ forms, progress, screen });
+  const { goToPreviousScreen, isReachable, returnsToReview } = navigation;
+  const { handleNext, isSubmitting, submitError } = useWizardNext({
+    forms,
+    navigation,
+    provider,
+    screen,
+  });
 
   const form = forms.getForm(screen);
   const position = screen ? getStagePosition(provider, screen) : null;
@@ -50,7 +51,7 @@ export const CreateAccountSetup = () => {
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void goNext();
+    void handleNext();
   };
 
   // Move focus to the new heading on every screen change, but not on the first screen shown,
@@ -116,7 +117,11 @@ export const CreateAccountSetup = () => {
               {SCREENS[screen].hasBack &&
                 !progress.submitted &&
                 !isSubmitting && (
-                  <Button onClick={goBack} size='large' variant='outlined'>
+                  <Button
+                    onClick={goToPreviousScreen}
+                    size='large'
+                    variant='outlined'
+                  >
                     Back
                   </Button>
                 )}
