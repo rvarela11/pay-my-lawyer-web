@@ -3,10 +3,26 @@ import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { useLocation } from 'react-router';
 import { checkSubdomain } from '@/pages/CreateAccountSetup/data/checkSubdomain.ts';
 import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
+import { markTouched } from './useWizardNavigation/screenChecks.ts';
 
 const CHECK_FAILED_MESSAGE =
   'We could not check your subdomain. Try again later.';
 const TAKEN_MESSAGE = 'That subdomain is already taken. Enter a different one.';
+
+// Shows that another firm has the name. Marked touched too: a name sent with Enter never left the field,
+// and onTouched only re-checks touched fields, so the error would stay while a new name is typed and vanish
+// on the next click, moving the button out from under it.
+export const setSubdomainTaken = (
+  form: UseFormReturn<FieldValues>,
+  { focus }: { focus: boolean },
+) => {
+  markTouched(form, [SETUP_FIELDS.subdomain]);
+  form.setError(
+    SETUP_FIELDS.subdomain,
+    { message: TAKEN_MESSAGE },
+    { shouldFocus: focus },
+  );
+};
 
 // Asking whether the subdomain is free: whether a check is running, and the error if it failed.
 export const useCheckSubdomain = () => {
@@ -41,11 +57,7 @@ export const useCheckSubdomain = () => {
       }
 
       if (!body.available) {
-        form.setError(
-          SETUP_FIELDS.subdomain,
-          { message: TAKEN_MESSAGE },
-          { shouldFocus: true },
-        );
+        setSubdomainTaken(form, { focus: true });
       }
 
       return body.available;

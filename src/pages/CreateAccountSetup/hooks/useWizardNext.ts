@@ -1,7 +1,4 @@
-import {
-  isPaymentProvider,
-  ORIGINS,
-} from '@/pages/CreateAccountSetup/data/submitApplication.ts';
+import { buildApplicationRequest } from '@/pages/CreateAccountSetup/data/submitApplication.ts';
 import { FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import {
   type Provider,
@@ -11,11 +8,14 @@ import {
 import {
   getScreenOrder,
   isProvider,
+  SUBMIT_SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
-import { setupSchema } from '@/pages/CreateAccountSetup/validation.ts';
-import { useCheckSubdomain } from './useCheckSubdomain.ts';
+import { setSubdomainTaken, useCheckSubdomain } from './useCheckSubdomain.ts';
 import type { useSetupForms } from './useSetupForms.ts';
-import { useSubmitApplication } from './useSubmitApplication.ts';
+import {
+  SUBMIT_RESULTS,
+  useSubmitApplication,
+} from './useSubmitApplication.ts';
 import {
   checkScreen,
   findFirstFailingScreen,
@@ -30,8 +30,8 @@ type Options = {
   wizardNavigation: ReturnType<typeof useWizardNavigation>;
 };
 
-// What Next does on this screen (or Back to review, or Submit application on Review): check its answers,
-// then decide which screen to open. Opening it is useWizardNavigation's job.
+// Decides what the Next button does on each screen: move on, go back to Review, or send the application.
+// useWizardNavigation does the moving.
 export const useWizardNext = ({
   forms,
   provider,
@@ -62,15 +62,17 @@ export const useWizardNext = ({
       return;
     }
 
+    // The screen before Portal sends the application.
+    if (provider && screen === SUBMIT_SCREENS[provider]) {
+      await submitApplication(screen);
+      return;
+    }
+
+    // On any other Subdomain, check that the name is free before going on.
     if (
       screen === SCREEN_IDS.subdomain &&
       !(await check(forms.getForm(screen)))
     ) {
-      return;
-    }
-
-    if (screen === SCREEN_IDS.review) {
-      await submitApplication(screen);
       return;
     }
 
@@ -89,18 +91,22 @@ export const useWizardNext = ({
     await goToNextScreen(screen);
   };
 
-  // Review's Next: send the answers, then open the next screen and lock them.
+  // Sends what the path collected, then opens the screen that fits the result:
+  // - an earlier screen fails: that screen, and nothing is sent
+  // - sent: the next screen, with the sent answers locked
+  // - name taken: Subdomain, with the error on the field
+  // - failed: stays here, with the alert
   const submitApplication = async (current: ScreenId) => {
-    if (isSubmitting || !isPaymentProvider(provider)) {
+    if (isSubmitting || !provider) {
       return;
     }
 
     // Review can be reopened with the browser's Back button after an earlier screen was broken, so
-    // check every screen again before sending.
+    // check every screen before this one again.
     const order = getScreenOrder(provider);
     const failing = await findFirstFailingScreen(
       forms.getForm(current),
-      order.slice(0, order.indexOf(SCREEN_IDS.review)),
+      order.slice(0, order.indexOf(current)),
     );
 
     if (failing) {
@@ -108,16 +114,23 @@ export const useWizardNext = ({
       return;
     }
 
-    const sent = await submit({
-      // Through the schema, so the answers are typed and sent the way they were checked (trimmed).
-      // Every screen passed above, so parse() does not throw.
-      answers: setupSchema.parse(forms.getForm(current).getValues()),
-      origin: ORIGINS.landing,
-      provider,
-    });
+    const result = await submit(
+      buildApplicationRequest(provider, forms.getForm(current).getValues()),
+    );
 
-    if (sent) {
+    if (result === SUBMIT_RESULTS.sent) {
       await goToNextScreen(current, { submitted: true });
+    } else if (result === SUBMIT_RESULTS.subdomainTaken) {
+      // Another firm took the name since it was checked: show it on the Subdomain field, with every other
+      // answer kept. From Review, goToScreen opens Subdomain without re-checking its fields, which would
+      // clear the error.
+      const isOnSubdomain = current === SCREEN_IDS.subdomain;
+
+      setSubdomainTaken(forms.getForm(current), { focus: isOnSubdomain });
+
+      if (!isOnSubdomain) {
+        await goToScreen(SCREEN_IDS.subdomain);
+      }
     }
   };
 

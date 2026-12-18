@@ -47,7 +47,7 @@ export const PROVIDER_DEFAULTS = {
 } satisfies ProviderValues;
 
 // The answers every payment path asks for (Subdomain, Business details, About you, Beneficial
-// owners), in one form. Set up payments later only asks for the subdomain.
+// owners), in one form.
 export const setupSchema = z
   .object({
     [SETUP_FIELDS.address1]: BUSINESS_ADDRESS_RULE,

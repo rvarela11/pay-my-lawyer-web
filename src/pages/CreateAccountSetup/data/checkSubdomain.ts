@@ -9,21 +9,26 @@ export type SubdomainCheckResponse = {
 
 export const CHECK_DELAY_MS = 800;
 
+// Names the sample data treats as taken. admin, pay and www are kept for our own use, and answer like any
+// taken name, so nobody learns which ones those are.
+export const TAKEN_SUBDOMAINS: ReadonlySet<string> = new Set([
+  'admin',
+  'pay',
+  'taken',
+  'www',
+]);
+
 // A stand-in for the backend's check until it exists (#142). These names return each answer, so they
-// can be tried by hand; any other name is available. admin, pay and www are kept for our own use, and
-// answer like any taken name, so nobody learns which ones those are.
+// can be tried by hand; any other name is available.
 export const checkSubdomain = async (
   subdomain: string,
 ): Promise<SubdomainCheckResponse> => {
   await wait(CHECK_DELAY_MS);
 
-  switch (subdomain) {
-    case 'admin':
-    case 'pay':
-    case 'taken':
-    case 'www':
+  switch (true) {
+    case TAKEN_SUBDOMAINS.has(subdomain):
       return responses.subdomainTaken;
-    case 'error':
+    case subdomain === 'error':
       return responses.serverError;
     default:
       return responses.subdomainAvailable;

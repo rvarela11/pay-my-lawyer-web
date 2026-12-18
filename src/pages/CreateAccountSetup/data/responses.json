@@ -1,4 +1,8 @@
 {
+  "applicationSubdomainTaken": {
+    "body": "That subdomain is already taken. Please choose another one.",
+    "status": 409
+  },
   "serverError": { "body": "Internal error", "status": 500 },
   "subdomainAvailable": { "body": { "available": true }, "status": 200 },
   "subdomainTaken": { "body": { "available": false }, "status": 200 },
