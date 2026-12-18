@@ -93,9 +93,11 @@ export const useWizardNext = ({
     await goToNextScreen(screen);
   };
 
-  // Sends what the path collected (every answer, or only the subdomain for Set up payments later). It ends
-  // in one of four places: an earlier screen broke (it opens, nothing is sent); sent (Portal, and what was
-  // sent locks); taken (Subdomain with the error); failed (this screen, with the alert).
+  // Sends what the path collected, then opens the screen that fits the result:
+  // - an earlier screen fails: that screen, and nothing is sent
+  // - sent: the next screen, with the sent answers locked
+  // - name taken: Subdomain, with the error on the field
+  // - failed: stays here, with the alert
   const submitApplication = async (current: ScreenId) => {
     if (isSubmitting || !provider) {
       return;
