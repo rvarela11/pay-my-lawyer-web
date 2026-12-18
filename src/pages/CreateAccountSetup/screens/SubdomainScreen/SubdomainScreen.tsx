@@ -18,8 +18,8 @@ export const SubdomainScreen = () => {
   const { isSubmitting, submitError } = useSetupContext();
   const alertRef = useRef<HTMLDivElement>(null);
 
-  // The loading button is disabled while checking, which drops focus to <body>. After a failed check or Create portal,
-  // move focus to the alert so keyboard and screen reader users hear it (WCAG 2.4.3).
+  // The loading button is disabled while checking, which drops focus to <body>. After a failed check or
+  // Create portal, move focus to the alert so keyboard and screen reader users hear it (WCAG 2.4.3).
   useEffect(() => {
     if (submitError) {
       alertRef.current?.focus();

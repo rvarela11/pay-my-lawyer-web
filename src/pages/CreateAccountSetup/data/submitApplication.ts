@@ -2,6 +2,7 @@ import { wait } from '@/mocks/wait.ts';
 import { toLowerCase } from '@/utils/toLowerCase.ts';
 import { PROVIDER_IDS, type Provider } from '../ids.ts';
 import type { SetupValues } from '../validation.ts';
+import { TAKEN_SUBDOMAINS } from './checkSubdomain.ts';
 import responses from './responses.json';
 
 // Where the application was started: the public site, or a lawyer's portal finishing payment setup (#27).
@@ -31,7 +32,8 @@ export const isPaymentProvider = (
   provider !== null && provider !== PROVIDER_IDS.later;
 
 // A stand-in for the backend until it's connected (#43, #143). These can be tried by hand: the subdomain
-// late was taken since it was checked, the subdomain fail and an About you email of error@example.com
+// late was taken since it was checked (and Create portal, which isn't checked first, finds every
+// TAKEN_SUBDOMAINS name taken), the subdomain fail and an About you email of error@example.com
 // return the server error.
 export const submitApplication = async (
   request: ApplicationRequest,
@@ -43,7 +45,7 @@ export const submitApplication = async (
       ? request.subdomain
       : request.answers.subdomain;
 
-  if (subdomain === 'late') {
+  if (subdomain === 'late' || TAKEN_SUBDOMAINS.has(subdomain)) {
     return responses.applicationSubdomainTaken;
   }
 

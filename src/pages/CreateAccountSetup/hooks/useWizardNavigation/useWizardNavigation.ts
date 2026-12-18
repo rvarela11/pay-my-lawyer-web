@@ -12,7 +12,7 @@ import {
   SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
 import { setupSchema } from '@/pages/CreateAccountSetup/validation.ts';
-import { TAKEN_MESSAGE, useCheckSubdomain } from '../useCheckSubdomain.ts';
+import { setSubdomainTaken, useCheckSubdomain } from '../useCheckSubdomain.ts';
 import type { useSetupForms } from '../useSetupForms.ts';
 import type { useSetupProgress } from '../useSetupProgress.ts';
 import {
@@ -136,13 +136,7 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
   const showSubdomainTaken = async (current: ScreenId) => {
     const isOnSubdomain = current === SCREEN_IDS.subdomain;
 
-    forms
-      .getForm(current)
-      .setError(
-        SETUP_FIELDS.subdomain,
-        { message: TAKEN_MESSAGE },
-        { shouldFocus: isOnSubdomain },
-      );
+    setSubdomainTaken(forms.getForm(current), { focus: isOnSubdomain });
 
     if (!isOnSubdomain) {
       await navigate(SCREENS.subdomain.path);

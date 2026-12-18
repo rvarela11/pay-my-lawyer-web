@@ -414,11 +414,33 @@ describe('CreateAccountSetup', () => {
       expect(await heading('Portal')).toHaveFocus();
     });
 
-    it('shows a taken name on the field', async () => {
+    it.each(['late', 'www'])(
+      'shows "%s" as taken on the field',
+      async (name) => {
+        const { user } = renderWizard();
+
+        await chooseProvider(user, LATER);
+        await createPortal(user, name);
+
+        const field = screen.getByLabelText('Subdomain');
+
+        await waitFor(() =>
+          expect(field).toHaveAccessibleDescription(
+            'That subdomain is already taken. Enter a different one.',
+          ),
+        );
+        expect(field).toHaveFocus();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      },
+    );
+
+    it('clears a taken name as soon as it changes', async () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, LATER);
-      await createPortal(user, 'late');
+      await fillSubdomain(user, 'late');
+      await user.keyboard('{Enter}');
+      await sendApplication();
 
       const field = screen.getByLabelText('Subdomain');
 
@@ -427,8 +449,10 @@ describe('CreateAccountSetup', () => {
           'That subdomain is already taken. Enter a different one.',
         ),
       );
-      expect(field).toHaveFocus();
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      await user.type(field, 'r');
+
+      expect(field).not.toHaveAccessibleDescription();
     });
 
     it('shows an alert when the portal could not be created', async () => {
@@ -541,6 +565,27 @@ describe('CreateAccountSetup', () => {
       await finishCheck();
 
       expect(await heading('Business details')).toBeInTheDocument();
+    });
+
+    it('clears a taken name as soon as it changes', async () => {
+      const { user } = renderWizard();
+
+      await chooseProvider(user, 'Usio');
+      await fillSubdomain(user, 'taken');
+      await user.keyboard('{Enter}');
+      await finishCheck();
+
+      const field = screen.getByLabelText('Subdomain');
+
+      await waitFor(() =>
+        expect(field).toHaveAccessibleDescription(
+          'That subdomain is already taken. Enter a different one.',
+        ),
+      );
+
+      await user.type(field, 'r');
+
+      expect(field).not.toHaveAccessibleDescription();
     });
 
     it('shows an alert when the check fails, and Next checks again', async () => {

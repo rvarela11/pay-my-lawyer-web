@@ -4,7 +4,7 @@ import { SCREENS } from '@/pages/CreateAccountSetup/steps.ts';
 
 // Next checks fields without submitting, so mark them touched: onTouched then re-checks each change
 // and clears an error as soon as it's fixed.
-const markTouched = (
+export const markTouched = (
   form: UseFormReturn<FieldValues>,
   fields: readonly string[],
 ) => {
