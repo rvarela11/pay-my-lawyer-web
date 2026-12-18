@@ -53,12 +53,6 @@ const getPreviousScreen = (order: readonly ScreenId[], screen: ScreenId) =>
     ? null
     : (order[order.indexOf(screen) - 1] ?? SCREEN_IDS.provider);
 
-export const getSubmitScreen = (provider: Provider): ScreenId | undefined => {
-  const order = getScreenOrder(provider);
-
-  return order[order.indexOf(SCREEN_IDS.portal) - 1];
-};
-
 // The screens between this one and Review, which Back to review checks before returning.
 export const getScreensBeforeReview = (
   provider: Provider,
@@ -99,4 +93,10 @@ export const getScreenState = ({
     previous: getPreviousScreen(order, screen),
     returnsToReview: canReturnToReview(order, screen, furthest),
   };
+};
+
+export const getSubmitScreen = (provider: Provider): ScreenId | undefined => {
+  const order = getScreenOrder(provider);
+
+  return order[order.indexOf(SCREEN_IDS.portal) - 1];
 };

@@ -44,6 +44,80 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     submitted,
   });
 
+  // Opens the first of these screens whose answers fail, and says whether it found one.
+  const goToFirstFailingScreen = async (
+    current: ScreenId,
+    screens: ScreenId[],
+  ): Promise<boolean> => {
+    const form = forms.getForm(current);
+
+    for (const id of screens) {
+      if (!(await checkScreen(form, id, { focus: false }))) {
+        await navigate(SCREENS[id].path);
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  // Opens the next screen and records it as the furthest reached. submitted: the application was just
+  // sent, so the lock starts as the next screen opens (any earlier and Review would close while it's
+  // still showing).
+  const goToNextScreen = async (
+    current: ScreenId,
+    { submitted: justSubmitted = false } = {},
+  ) => {
+    if (!provider) {
+      return;
+    }
+
+    const next = getNextScreen(provider, current);
+
+    if (!next) {
+      return;
+    }
+
+    const order = getScreenOrder(provider);
+
+    await refreshErrors(forms.getForm(next), next);
+
+    if (justSubmitted) {
+      markSubmitted();
+    }
+
+    saveProgress({
+      furthest: order.indexOf(next) > order.indexOf(furthest) ? next : furthest,
+      provider,
+    });
+    await navigate(SCREENS[next].path);
+  };
+
+  const goToPreviousScreen = () => {
+    if (!previous) {
+      return;
+    }
+
+    void navigate(SCREENS[previous].path);
+  };
+
+  // An edit can break a later screen (raising your share can push the owners' total over 100%), so
+  // check every screen up to Review and open the first that now fails.
+  const goToReviewOrFirstFailingScreen = async (current: ScreenId) => {
+    if (!provider) {
+      return;
+    }
+
+    if (
+      !(await goToFirstFailingScreen(
+        current,
+        getScreensBeforeReview(provider, current),
+      ))
+    ) {
+      await navigate(SCREENS.review.path);
+    }
+  };
+
   // What Next means on this screen: check its answers, then do one of these.
   const handleNext = async () => {
     if (
@@ -79,14 +153,6 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
     }
 
     await goToNextScreen(screen);
-  };
-
-  const goToPreviousScreen = () => {
-    if (!previous) {
-      return;
-    }
-
-    void navigate(SCREENS[previous].path);
   };
 
   // The provider choice's Next: opens the path's first screen. Picking another provider restarts progress
@@ -147,72 +213,6 @@ export const useWizardNavigation = ({ forms, progress, screen }: Options) => {
         await navigate(SCREENS.subdomain.path);
       }
     }
-  };
-
-  // An edit can break a later screen (raising your share can push the owners' total over 100%), so
-  // check every screen up to Review and open the first that now fails.
-  const goToReviewOrFirstFailingScreen = async (current: ScreenId) => {
-    if (!provider) {
-      return;
-    }
-
-    if (
-      !(await goToFirstFailingScreen(
-        current,
-        getScreensBeforeReview(provider, current),
-      ))
-    ) {
-      await navigate(SCREENS.review.path);
-    }
-  };
-
-  // Opens the next screen and records it as the furthest reached. submitted: the application was just
-  // sent, so the lock starts as the next screen opens (any earlier and Review would close while it's
-  // still showing).
-  const goToNextScreen = async (
-    current: ScreenId,
-    { submitted: justSubmitted = false } = {},
-  ) => {
-    if (!provider) {
-      return;
-    }
-
-    const next = getNextScreen(provider, current);
-
-    if (!next) {
-      return;
-    }
-
-    const order = getScreenOrder(provider);
-
-    await refreshErrors(forms.getForm(next), next);
-
-    if (justSubmitted) {
-      markSubmitted();
-    }
-
-    saveProgress({
-      furthest: order.indexOf(next) > order.indexOf(furthest) ? next : furthest,
-      provider,
-    });
-    await navigate(SCREENS[next].path);
-  };
-
-  // Opens the first of these screens whose answers fail, and says whether it found one.
-  const goToFirstFailingScreen = async (
-    current: ScreenId,
-    screens: ScreenId[],
-  ): Promise<boolean> => {
-    const form = forms.getForm(current);
-
-    for (const id of screens) {
-      if (!(await checkScreen(form, id, { focus: false }))) {
-        await navigate(SCREENS[id].path);
-        return true;
-      }
-    }
-
-    return false;
   };
 
   return {

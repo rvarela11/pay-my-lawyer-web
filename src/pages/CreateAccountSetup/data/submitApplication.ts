@@ -7,6 +7,8 @@ import { type SetupValues, setupSchema } from '../validation.ts';
 import { TAKEN_SUBDOMAINS } from './checkSubdomain.ts';
 import responses from './responses.json';
 
+export const DELAY_MS = 800;
+
 // Where the application was started: the public site, or a lawyer's portal finishing payment setup (#27).
 export const ORIGINS = {
   landing: 'landing',
@@ -23,8 +25,6 @@ export type ApplicationRequest =
   | { origin: Origin; provider: typeof PROVIDER_IDS.later; subdomain: string };
 
 export type ApplicationResponse = { body: string; status: number };
-
-export const DELAY_MS = 800;
 
 // What a path sends: every answer for a payment provider, only the subdomain for Set up payments later.
 // The answers go through the schema, so they're typed and sent the way they were checked (trimmed); every
