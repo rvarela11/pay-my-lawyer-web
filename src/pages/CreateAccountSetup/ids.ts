@@ -12,9 +12,9 @@ export const SCREEN_IDS = {
   business: 'business',
   owners: 'owners',
   portal: 'portal',
+  portalAddress: 'portalAddress',
   provider: 'provider',
   review: 'review',
-  subdomain: 'subdomain',
 } as const;
 
 export type ScreenId = (typeof SCREEN_IDS)[keyof typeof SCREEN_IDS];

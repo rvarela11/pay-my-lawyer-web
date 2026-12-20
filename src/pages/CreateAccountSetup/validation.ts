@@ -22,9 +22,9 @@ import {
   LEGAL_BUSINESS_NAME_RULE,
   OWNERSHIP_RULE,
   PHONE_RULE,
+  PORTAL_ADDRESS_RULE,
   SSN_RULE,
   STATE_RULE,
-  SUBDOMAIN_RULE,
   WEBSITE_RULE,
   ZIP_RULE,
 } from './rules.ts';
@@ -46,7 +46,7 @@ export const PROVIDER_DEFAULTS = {
   [FIELDS.provider]: '',
 } satisfies ProviderValues;
 
-// The answers every payment path asks for (Subdomain, Business details, About you, Beneficial
+// The answers every payment path asks for (Portal address, Business details, About you, Beneficial
 // owners), in one form.
 export const setupSchema = z
   .object({
@@ -71,9 +71,9 @@ export const setupSchema = z
     [SETUP_FIELDS.owners]: OWNERS_RULE,
     [SETUP_FIELDS.ownership]: OWNERSHIP_RULE,
     [SETUP_FIELDS.phone]: PHONE_RULE,
+    [SETUP_FIELDS.portalAddress]: PORTAL_ADDRESS_RULE,
     [SETUP_FIELDS.ssn]: SSN_RULE,
     [SETUP_FIELDS.state]: STATE_RULE,
-    [SETUP_FIELDS.subdomain]: SUBDOMAIN_RULE,
     [SETUP_FIELDS.website]: WEBSITE_RULE,
     [SETUP_FIELDS.zip]: ZIP_RULE,
   })
@@ -104,9 +104,9 @@ export const SETUP_DEFAULTS = {
   [SETUP_FIELDS.owners]: [],
   [SETUP_FIELDS.ownership]: '',
   [SETUP_FIELDS.phone]: '',
+  [SETUP_FIELDS.portalAddress]: '',
   [SETUP_FIELDS.ssn]: '',
   [SETUP_FIELDS.state]: '',
-  [SETUP_FIELDS.subdomain]: '',
   [SETUP_FIELDS.website]: '',
   [SETUP_FIELDS.zip]: '',
 } satisfies SetupValues;

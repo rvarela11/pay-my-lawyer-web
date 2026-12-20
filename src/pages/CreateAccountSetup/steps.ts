@@ -4,7 +4,7 @@ import {
   BUSINESS_FIELDS,
   FIELDS,
   OWNERS_FIELDS,
-  SUBDOMAIN_FIELDS,
+  PORTAL_ADDRESS_FIELDS,
 } from './fields.ts';
 import {
   PROVIDER_IDS,
@@ -36,7 +36,7 @@ export type Stage = { label: string; screens: readonly ScreenId[] };
 const NEXT_LABEL_OVERRIDES: Partial<
   Record<Provider, Partial<Record<ScreenId, string>>>
 > = {
-  [PROVIDER_IDS.later]: { [SCREEN_IDS.subdomain]: 'Create portal' },
+  [PROVIDER_IDS.later]: { [SCREEN_IDS.portalAddress]: 'Create portal' },
 };
 
 // Every screen, by id. Order and grouping come from STAGES, never from numbers.
@@ -73,6 +73,14 @@ export const SCREENS: Record<ScreenId, Screen> = {
     path: PATHS.setupPortal,
     title: 'Portal',
   },
+  [SCREEN_IDS.portalAddress]: {
+    fields: PORTAL_ADDRESS_FIELDS,
+    hasBack: true,
+    lockedAfterSubmit: true,
+    nextLabel: 'Next',
+    path: PATHS.setupPortalAddress,
+    title: 'Choose your portal address',
+  },
   [SCREEN_IDS.provider]: {
     fields: [FIELDS.provider],
     hasBack: false,
@@ -89,21 +97,13 @@ export const SCREENS: Record<ScreenId, Screen> = {
     path: PATHS.setupReview,
     title: 'Review & submit',
   },
-  [SCREEN_IDS.subdomain]: {
-    fields: SUBDOMAIN_FIELDS,
-    hasBack: true,
-    lockedAfterSubmit: true,
-    nextLabel: 'Next',
-    path: PATHS.setupPortalAddress,
-    title: 'Choose your portal address',
-  },
 };
 
 // The stages each path shows in the step indicator. A path with no stages shows no indicator.
 export const STAGES: Record<Provider, readonly Stage[]> = {
   [PROVIDER_IDS.later]: [],
   [PROVIDER_IDS.usio]: [
-    { label: 'Subdomain', screens: [SCREEN_IDS.subdomain] },
+    { label: 'Portal address', screens: [SCREEN_IDS.portalAddress] },
     {
       label: 'Business details',
       screens: [SCREEN_IDS.business, SCREEN_IDS.about],
@@ -116,7 +116,7 @@ export const STAGES: Record<Provider, readonly Stage[]> = {
 
 // The screen whose Next sends the application, on each provider's path.
 export const SUBMIT_SCREENS = {
-  [PROVIDER_IDS.later]: SCREEN_IDS.subdomain,
+  [PROVIDER_IDS.later]: SCREEN_IDS.portalAddress,
   [PROVIDER_IDS.usio]: SCREEN_IDS.review,
 } as const satisfies Record<Provider, ScreenId>;
 
@@ -139,7 +139,7 @@ export const getScreenByPath = (pathname: string): ScreenId | null => {
 // The screens after the provider choice, in order.
 export const getScreenOrder = (provider: Provider): ScreenId[] =>
   provider === PROVIDER_IDS.later
-    ? [SCREEN_IDS.subdomain, SCREEN_IDS.portal]
+    ? [SCREEN_IDS.portalAddress, SCREEN_IDS.portal]
     : STAGES[provider].flatMap((stage) => stage.screens);
 
 export const getStagePosition = (

@@ -7,13 +7,16 @@ import { useSetupContext } from '@/pages/CreateAccountSetup/hooks/useSetupContex
 import { getPortalAddress } from '@/pages/CreateAccountSetup/portalAddress.ts';
 import type { SetupValues } from '@/pages/CreateAccountSetup/validation.ts';
 import { toLowerCase } from '@/utils/toLowerCase.ts';
-import styles from './SubdomainScreen.module.css';
+import styles from './PortalAddressScreen.module.css';
 
-const EXAMPLE_SUBDOMAIN = 'yourfirm';
+const EXAMPLE_PORTAL_ADDRESS = 'yourfirm';
 
-export const SubdomainScreen = () => {
-  const subdomain = useWatch<SetupValues, typeof SETUP_FIELDS.subdomain>({
-    name: SETUP_FIELDS.subdomain,
+export const PortalAddressScreen = () => {
+  const portalAddress = useWatch<
+    SetupValues,
+    typeof SETUP_FIELDS.portalAddress
+  >({
+    name: SETUP_FIELDS.portalAddress,
   });
   const { isSubmitting, submitError } = useSetupContext();
   const alertRef = useRef<HTMLDivElement>(null);
@@ -36,7 +39,7 @@ export const SubdomainScreen = () => {
         autoComplete='off'
         format={toLowerCase}
         label='Portal address'
-        name={SETUP_FIELDS.subdomain}
+        name={SETUP_FIELDS.portalAddress}
         // Read-only, not disabled, while the name is checked: it keeps focus, and the name can't change under
         // the check.
         slotProps={{
@@ -52,7 +55,7 @@ export const SubdomainScreen = () => {
           Clients pay and sign in at:
         </Typography>
         <Typography className={styles.address} component='p'>
-          {getPortalAddress(subdomain.trim() || EXAMPLE_SUBDOMAIN)}
+          {getPortalAddress(portalAddress.trim() || EXAMPLE_PORTAL_ADDRESS)}
         </Typography>
       </Stack>
       {submitError && (

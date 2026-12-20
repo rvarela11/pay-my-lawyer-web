@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { useLocation } from 'react-router';
-import { checkSubdomain } from '@/pages/CreateAccountSetup/data/checkSubdomain.ts';
+import { checkPortalAddress } from '@/pages/CreateAccountSetup/data/checkPortalAddress.ts';
 import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { markTouched } from './useWizardNavigation/screenChecks.ts';
 
@@ -13,20 +13,20 @@ const TAKEN_MESSAGE =
 // Shows that another firm has the name. Marked touched too: a name sent with Enter never left the field,
 // and onTouched only re-checks touched fields, so the error would stay while a new name is typed and vanish
 // on the next click, moving the button out from under it.
-export const setSubdomainTaken = (
+export const setPortalAddressTaken = (
   form: UseFormReturn<FieldValues>,
   { focus }: { focus: boolean },
 ) => {
-  markTouched(form, [SETUP_FIELDS.subdomain]);
+  markTouched(form, [SETUP_FIELDS.portalAddress]);
   form.setError(
-    SETUP_FIELDS.subdomain,
+    SETUP_FIELDS.portalAddress,
     { message: TAKEN_MESSAGE },
     { shouldFocus: focus },
   );
 };
 
-// Asking whether the subdomain is free: whether a check is running, and the error if it failed.
-export const useCheckSubdomain = () => {
+// Asking whether the portal address is free: whether a check is running, and the error if it failed.
+export const useCheckPortalAddress = () => {
   const { key } = useLocation();
   // Both belong to the visit to the screen they happened on, so another screen never shows them.
   const [checkingOn, setCheckingOn] = useState<string | null>(null);
@@ -34,10 +34,12 @@ export const useCheckSubdomain = () => {
   // The visit that's open now, or null once the wizard is closed.
   const openKey = useRef<string | null>(null);
 
-  // True when the subdomain is free. A taken one shows its error on the field. The field is read-only
+  // True when the portal address is free. A taken one shows its error on the field. The field is read-only
   // while checking, so the name can't change; if the lawyer left the screen meanwhile, the answer is ignored.
   const check = async (form: UseFormReturn<FieldValues>): Promise<boolean> => {
-    const subdomain: string = form.getValues(SETUP_FIELDS.subdomain).trim();
+    const portalAddress: string = form
+      .getValues(SETUP_FIELDS.portalAddress)
+      .trim();
     // True once the lawyer has left this visit to the screen: gone elsewhere, closed the wizard,
     // or left and come back.
     const hasLeftScreen = () => openKey.current !== key;
@@ -46,7 +48,7 @@ export const useCheckSubdomain = () => {
     setFailedOn(null);
 
     try {
-      const { body, status } = await checkSubdomain(subdomain);
+      const { body, status } = await checkPortalAddress(portalAddress);
 
       if (hasLeftScreen()) {
         return false;
@@ -58,7 +60,7 @@ export const useCheckSubdomain = () => {
       }
 
       if (!body.available) {
-        setSubdomainTaken(form, { focus: true });
+        setPortalAddressTaken(form, { focus: true });
       }
 
       return body.available;

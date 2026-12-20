@@ -10,7 +10,10 @@ import {
   isProvider,
   SUBMIT_SCREENS,
 } from '@/pages/CreateAccountSetup/steps.ts';
-import { setSubdomainTaken, useCheckSubdomain } from './useCheckSubdomain.ts';
+import {
+  setPortalAddressTaken,
+  useCheckPortalAddress,
+} from './useCheckPortalAddress.ts';
 import type { useSetupForms } from './useSetupForms.ts';
 import {
   SUBMIT_RESULTS,
@@ -38,7 +41,7 @@ export const useWizardNext = ({
   screen,
   wizardNavigation,
 }: Options) => {
-  const { check, checkError, isChecking } = useCheckSubdomain();
+  const { check, checkError, isChecking } = useCheckPortalAddress();
   const { isSubmitting, submit, submitError } = useSubmitApplication();
   const { goToFirstScreen, goToNextScreen, goToScreen, returnsToReview } =
     wizardNavigation;
@@ -68,9 +71,9 @@ export const useWizardNext = ({
       return;
     }
 
-    // On any other Subdomain, check that the name is free before going on.
+    // On any other Portal address screen, check that the name is free before going on.
     if (
-      screen === SCREEN_IDS.subdomain &&
+      screen === SCREEN_IDS.portalAddress &&
       !(await check(forms.getForm(screen)))
     ) {
       return;
@@ -94,7 +97,7 @@ export const useWizardNext = ({
   // Sends what the path collected, then opens the screen that fits the result:
   // - an earlier screen fails: that screen, and nothing is sent
   // - sent: the next screen, with the sent answers locked
-  // - name taken: Subdomain, with the error on the field
+  // - name taken: Portal address, with the error on the field
   // - failed: stays here, with the alert
   const submitApplication = async (current: ScreenId) => {
     if (isSubmitting || !provider) {
@@ -120,16 +123,18 @@ export const useWizardNext = ({
 
     if (result === SUBMIT_RESULTS.sent) {
       await goToNextScreen(current, { submitted: true });
-    } else if (result === SUBMIT_RESULTS.subdomainTaken) {
-      // Another firm took the name since it was checked: show it on the Subdomain field, with every other
-      // answer kept. From Review, goToScreen opens Subdomain without re-checking its fields, which would
+    } else if (result === SUBMIT_RESULTS.portalAddressTaken) {
+      // Another firm took the name since it was checked: show it on the Portal address field, with every other
+      // answer kept. From Review, goToScreen opens Portal address without re-checking its fields, which would
       // clear the error.
-      const isOnSubdomain = current === SCREEN_IDS.subdomain;
+      const isOnPortalAddress = current === SCREEN_IDS.portalAddress;
 
-      setSubdomainTaken(forms.getForm(current), { focus: isOnSubdomain });
+      setPortalAddressTaken(forms.getForm(current), {
+        focus: isOnPortalAddress,
+      });
 
-      if (!isOnSubdomain) {
-        await goToScreen(SCREEN_IDS.subdomain);
+      if (!isOnPortalAddress) {
+        await goToScreen(SCREEN_IDS.portalAddress);
       }
     }
   };

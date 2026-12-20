@@ -36,11 +36,11 @@ export const ReviewScreen = () => {
       <Stack spacing={2} useFlexGap>
         <ReviewSection
           disabled={isSubmitting}
-          editTo={SCREENS.subdomain.path}
+          editTo={SCREENS.portalAddress.path}
           title='Portal address'
         >
           <Typography className={styles.address} component='p'>
-            {getPortalAddress(values.subdomain)}
+            {getPortalAddress(values.portalAddress)}
           </Typography>
         </ReviewSection>
         <ReviewSection
