@@ -1,3 +1,9 @@
+/* A 63-character name has no spaces to break at, so it wraps anywhere at 320px. */
+.address {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Every line in Beneficial owners has 24px on both sides: between owners, padding-top below the line and the
    list's 24px gap above it; under the last owner, padding-bottom above the line and the 24px gap to the split. */
 .owner + .owner {

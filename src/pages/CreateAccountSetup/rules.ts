@@ -151,17 +151,17 @@ export const STATE_RULE = z
   .enum(['', ...STATE_CODES], { error: 'State is required' })
   .refine((value) => value !== '', 'State is required');
 
-// The firm's address, like biglaw.paymylawyer.cc. 63 is the longest a part of a web address can be.
+// The first part of the firm's portal address, like biglaw in biglaw.paymylawyer.cc. 63 is the longest a part of a web address can be.
 export const SUBDOMAIN_RULE = z
   .string()
   .trim()
-  .min(1, 'Subdomain is required')
+  .min(1, 'Portal address is required')
   .min(3, atLeast(3))
   .max(63, atMost(63))
   .regex(/^[a-z0-9-]+$/, 'Enter only lowercase letters, numbers and hyphens')
   .regex(
     /^[^-].*[^-]$/,
-    'Enter a subdomain that starts and ends with a letter or number',
+    'Enter a portal address that starts and ends with a letter or number',
   );
 
 export const WEBSITE_RULE = z

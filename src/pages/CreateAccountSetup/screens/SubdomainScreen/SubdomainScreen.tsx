@@ -1,10 +1,13 @@
-import { Alert, Stack, Typography } from '@mui/material';
-import { useEffect, useRef } from 'react';
-import { useWatch } from 'react-hook-form';
+import { Alert, InputAdornment, Stack, Typography } from '@mui/material';
+import { useEffect, useId, useRef } from 'react';
+import { useFormState, useWatch } from 'react-hook-form';
 import { FormTextField } from '@/pages/CreateAccountSetup/components/form/FormTextField/FormTextField.tsx';
 import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { useSetupContext } from '@/pages/CreateAccountSetup/hooks/useSetupContext.ts';
-import { getPortalAddress } from '@/pages/CreateAccountSetup/portalAddress.ts';
+import {
+  getPortalAddress,
+  PORTAL_DOMAIN,
+} from '@/pages/CreateAccountSetup/portalAddress.ts';
 import type { SetupValues } from '@/pages/CreateAccountSetup/validation.ts';
 import { toLowerCase } from '@/utils/toLowerCase.ts';
 import styles from './SubdomainScreen.module.css';
@@ -15,8 +18,18 @@ export const SubdomainScreen = () => {
   const subdomain = useWatch<SetupValues, typeof SETUP_FIELDS.subdomain>({
     name: SETUP_FIELDS.subdomain,
   });
+  const { errors } = useFormState<SetupValues>({
+    name: SETUP_FIELDS.subdomain,
+  });
   const { isSubmitting, submitError } = useSetupContext();
   const alertRef = useRef<HTMLDivElement>(null);
+  const fieldId = useId();
+  const previewId = useId();
+  // An aria-describedby here replaces MUI's, so it names MUI's helper text (`${id}-helper-text`) itself while an
+  // error shows, then the preview, which also tells screen readers the address ends in the domain.
+  const describedBy = [errors.subdomain && `${fieldId}-helper-text`, previewId]
+    .filter(Boolean)
+    .join(' ');
 
   // The loading button is disabled while checking, which drops focus to <body>. After a failed check or
   // send, move focus to the alert so keyboard and screen reader users hear it (WCAG 2.4.3).
@@ -35,21 +48,30 @@ export const SubdomainScreen = () => {
       <FormTextField
         autoComplete='off'
         format={toLowerCase}
-        label='Subdomain'
+        id={fieldId}
+        label='Portal address'
         name={SETUP_FIELDS.subdomain}
         // Read-only, not disabled, while the name is checked: it keeps focus, and the name can't change under
         // the check.
         slotProps={{
           htmlInput: {
+            'aria-describedby': describedBy,
             autoCapitalize: 'none',
             readOnly: isSubmitting,
             spellCheck: false,
           },
+          input: {
+            endAdornment: (
+              <InputAdornment className={styles.domain} position='end'>
+                .{PORTAL_DOMAIN}
+              </InputAdornment>
+            ),
+          },
         }}
       />
-      <Stack useFlexGap>
+      <Stack id={previewId} useFlexGap>
         <Typography component='p' variant='body2'>
-          Portal address:
+          Clients pay and sign in at:
         </Typography>
         <Typography className={styles.address} component='p'>
           {getPortalAddress(subdomain.trim() || EXAMPLE_SUBDOMAIN)}
