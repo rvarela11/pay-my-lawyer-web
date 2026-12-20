@@ -378,7 +378,7 @@ describe('CreateAccountSetup', () => {
         screen.queryByRole('button', { name: 'Back' }),
       ).not.toBeInTheDocument();
 
-      for (const path of [PATHS.setupSubdomain, PATHS.setupProvider]) {
+      for (const path of [PATHS.setupPortalAddress, PATHS.setupProvider]) {
         await act(() => router.navigate(path));
 
         expect(await heading('Portal')).toBeInTheDocument();

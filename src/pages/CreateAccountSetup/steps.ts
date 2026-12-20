@@ -94,7 +94,7 @@ export const SCREENS: Record<ScreenId, Screen> = {
     hasBack: true,
     lockedAfterSubmit: true,
     nextLabel: 'Next',
-    path: PATHS.setupSubdomain,
+    path: PATHS.setupPortalAddress,
     title: 'Choose your portal address',
   },
 };
