@@ -2,8 +2,3 @@
 .address {
   overflow-wrap: anywhere;
 }
-
-/* The domain is fixed, so it reads as part of the field's frame: copying the name never picks it up. */
-.domain {
-  user-select: none;
-}

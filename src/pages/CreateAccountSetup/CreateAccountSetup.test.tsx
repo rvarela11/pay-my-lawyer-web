@@ -164,12 +164,6 @@ const fillSubdomain = async (
   }
 };
 
-// What a screen reader hears after the portal address field: its error, if any, then where clients go.
-const portalDescription = (name: string, error?: string) =>
-  [error, `Clients pay and sign in at: ${name}.paymylawyer.cc`]
-    .filter(Boolean)
-    .join(' ');
-
 // Runs out the fake check's delay, so it resolves without waiting in real time.
 const finishCheck = () =>
   act(() => vi.advanceTimersByTimeAsync(CHECK_DELAY_MS));
@@ -447,10 +441,7 @@ describe('CreateAccountSetup', () => {
 
         await waitFor(() =>
           expect(field).toHaveAccessibleDescription(
-            portalDescription(
-              name,
-              'That portal address is already taken. Enter a different one.',
-            ),
+            'That portal address is already taken. Enter a different one.',
           ),
         );
         expect(field).toHaveFocus();
@@ -470,16 +461,13 @@ describe('CreateAccountSetup', () => {
 
       await waitFor(() =>
         expect(field).toHaveAccessibleDescription(
-          portalDescription(
-            'late',
-            'That portal address is already taken. Enter a different one.',
-          ),
+          'That portal address is already taken. Enter a different one.',
         ),
       );
 
       await user.type(field, 'r');
 
-      expect(field).toHaveAccessibleDescription(portalDescription('later'));
+      expect(field).not.toHaveAccessibleDescription();
     });
 
     it('shows an alert when the portal could not be created', async () => {
@@ -516,18 +504,6 @@ describe('CreateAccountSetup', () => {
       },
     );
 
-    it('ends the field with the domain and tells screen readers the full address', async () => {
-      const { user } = renderWizard();
-
-      await chooseProvider(user, 'Usio');
-      await heading(SUBDOMAIN_HEADING);
-
-      const field = screen.getByLabelText('Portal address');
-
-      expect(field.parentElement).toHaveTextContent('.paymylawyer.cc');
-      expect(field).toHaveAccessibleDescription(portalDescription('yourfirm'));
-    });
-
     it.each([
       ['', 'Portal address is required'],
       ['ab', 'Enter at least 3 characters'],
@@ -553,11 +529,7 @@ describe('CreateAccountSetup', () => {
 
       const field = screen.getByLabelText('Portal address');
 
-      await waitFor(() =>
-        expect(field).toHaveAccessibleDescription(
-          portalDescription(name || 'yourfirm', message),
-        ),
-      );
+      await waitFor(() => expect(field).toHaveAccessibleDescription(message));
       expect(field).toHaveFocus();
     });
 
@@ -596,20 +568,13 @@ describe('CreateAccountSetup', () => {
       const field = screen.getByLabelText('Portal address');
 
       expect(field).toHaveAccessibleDescription(
-        portalDescription(
-          name,
-          'That portal address is already taken. Enter a different one.',
-        ),
+        'That portal address is already taken. Enter a different one.',
       );
       expect(field).toHaveFocus();
 
       await user.type(field, 'x');
 
-      await waitFor(() =>
-        expect(field).toHaveAccessibleDescription(
-          portalDescription(`${name}x`),
-        ),
-      );
+      await waitFor(() => expect(field).not.toHaveAccessibleDescription());
 
       await clickNext(user);
       await finishCheck();
@@ -629,16 +594,13 @@ describe('CreateAccountSetup', () => {
 
       await waitFor(() =>
         expect(field).toHaveAccessibleDescription(
-          portalDescription(
-            'taken',
-            'That portal address is already taken. Enter a different one.',
-          ),
+          'That portal address is already taken. Enter a different one.',
         ),
       );
 
       await user.type(field, 'r');
 
-      expect(field).toHaveAccessibleDescription(portalDescription('takenr'));
+      expect(field).not.toHaveAccessibleDescription();
     });
 
     it('shows an alert when the check fails, and Next checks again', async () => {
@@ -1633,10 +1595,7 @@ describe('CreateAccountSetup', () => {
       expect(
         screen.getByLabelText('Portal address'),
       ).toHaveAccessibleDescription(
-        portalDescription(
-          'taken',
-          'That portal address is already taken. Enter a different one.',
-        ),
+        'That portal address is already taken. Enter a different one.',
       );
 
       await fillSubdomain(user, 'smalllaw');
@@ -1817,10 +1776,7 @@ describe('CreateAccountSetup', () => {
       expect(
         screen.getByLabelText('Portal address'),
       ).toHaveAccessibleDescription(
-        portalDescription(
-          'late',
-          'That portal address is already taken. Enter a different one.',
-        ),
+        'That portal address is already taken. Enter a different one.',
       );
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
