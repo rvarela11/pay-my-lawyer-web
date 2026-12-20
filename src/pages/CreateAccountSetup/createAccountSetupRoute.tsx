@@ -3,16 +3,16 @@ import { PATHS } from '@/routes/paths.ts';
 import { CreateAccountSetup } from './CreateAccountSetup.tsx';
 import { BusinessScreen } from './screens/BusinessScreen/BusinessScreen.tsx';
 import { PlaceholderScreen } from './screens/PlaceholderScreen/PlaceholderScreen.tsx';
+import { PortalAddressScreen } from './screens/PortalAddressScreen/PortalAddressScreen.tsx';
 import { ProviderScreen } from './screens/ProviderScreen/ProviderScreen.tsx';
 import { ReviewScreen } from './screens/ReviewScreen/ReviewScreen.tsx';
-import { SubdomainScreen } from './screens/SubdomainScreen/SubdomainScreen.tsx';
 import { SCREENS } from './steps.ts';
 
 const SCREEN_ELEMENTS = {
   business: <BusinessScreen />,
+  portalAddress: <PortalAddressScreen />,
   provider: <ProviderScreen />,
   review: <ReviewScreen />,
-  subdomain: <SubdomainScreen />,
 };
 
 // Screens with the date picker load when first opened, so its code stays out of the bundle

@@ -8,15 +8,16 @@ import { PROVIDER_IDS } from '@/pages/CreateAccountSetup/ids.ts';
 
 const APPLICATION_FAILED_MESSAGE =
   'We could not submit your application. Try again later.';
+const PORTAL_ADDRESS_TAKEN_STATUS = 409;
 const PORTAL_FAILED_MESSAGE =
   'We could not create your portal. Try again later.';
-const SUBDOMAIN_TAKEN_STATUS = 409;
 
-// How a submit ended. subdomainTaken: another firm took the name since it was checked; nothing was saved.
+// How a submit ended. portalAddressTaken: another firm took the name since it was checked; nothing was
+// saved.
 export const SUBMIT_RESULTS = {
   failed: 'failed',
+  portalAddressTaken: 'portalAddressTaken',
   sent: 'sent',
-  subdomainTaken: 'subdomainTaken',
 } as const;
 
 export type SubmitResult = (typeof SUBMIT_RESULTS)[keyof typeof SUBMIT_RESULTS];
@@ -62,8 +63,8 @@ export const useSubmitApplication = () => {
         return null;
       }
 
-      if (status === SUBDOMAIN_TAKEN_STATUS) {
-        return SUBMIT_RESULTS.subdomainTaken;
+      if (status === PORTAL_ADDRESS_TAKEN_STATUS) {
+        return SUBMIT_RESULTS.portalAddressTaken;
       }
 
       return status === 200 ? SUBMIT_RESULTS.sent : failed();

@@ -1,4 +1,0 @@
-/* A 63-character subdomain has no spaces to break at, so it wraps anywhere at 320px. */
-.address {
-  overflow-wrap: anywhere;
-}

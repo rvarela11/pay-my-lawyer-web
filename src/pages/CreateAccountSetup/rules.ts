@@ -7,7 +7,7 @@ import { US_STATES } from '@/pages/CreateAccountSetup/components/form/StateSelec
 // Empty fields say "<Label> is required"; a wrong format says how to fix it ("Enter a …").
 // Every check runs and the form shows a field's first message, so "is required" comes first.
 // Lengths follow Usio's Enrollment API (https://enroll.usiopay.com/documentation/). The Bar Card number and the
-// subdomain are our own fields.
+// portal address are our own fields.
 
 // Read by the rules below while the module loads, so they come first.
 const atLeast = (min: number) => `Enter at least ${min} characters`;
@@ -138,6 +138,20 @@ export const PHONE_RULE = z
   .min(1, 'Phone is required')
   .refine((value) => digitCount(value) === 10, 'Enter a 10-digit phone number');
 
+// The first part of the firm's portal address, like biglaw in biglaw.paymylawyer.cc. 63 is the longest a part of
+// a web address can be.
+export const PORTAL_ADDRESS_RULE = z
+  .string()
+  .trim()
+  .min(1, 'Portal address is required')
+  .min(3, atLeast(3))
+  .max(63, atMost(63))
+  .regex(/^[a-z0-9-]+$/, 'Enter only lowercase letters, numbers and hyphens')
+  .regex(
+    /^[^-].*[^-]$/,
+    'Enter a portal address that starts and ends with a letter or number',
+  );
+
 // Dashes and spaces are fine; the SSN needs exactly 9 digits.
 export const SSN_RULE = z
   .string()
@@ -150,19 +164,6 @@ export const SSN_RULE = z
 export const STATE_RULE = z
   .enum(['', ...STATE_CODES], { error: 'State is required' })
   .refine((value) => value !== '', 'State is required');
-
-// The first part of the firm's portal address, like biglaw in biglaw.paymylawyer.cc. 63 is the longest a part of a web address can be.
-export const SUBDOMAIN_RULE = z
-  .string()
-  .trim()
-  .min(1, 'Portal address is required')
-  .min(3, atLeast(3))
-  .max(63, atMost(63))
-  .regex(/^[a-z0-9-]+$/, 'Enter only lowercase letters, numbers and hyphens')
-  .regex(
-    /^[^-].*[^-]$/,
-    'Enter a portal address that starts and ends with a letter or number',
-  );
 
 export const WEBSITE_RULE = z
   .string()

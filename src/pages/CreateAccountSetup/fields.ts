@@ -2,7 +2,7 @@ export const FIELDS = {
   provider: 'provider',
 } as const;
 
-// The answers every payment path asks for, in the one setup form (Subdomain, Business details,
+// The answers every payment path asks for, in the one setup form (Portal address, Business details,
 // About you, Beneficial owners). Read by the field lists below while the module loads, so it comes first.
 export const SETUP_FIELDS = {
   address1: 'address1',
@@ -26,9 +26,9 @@ export const SETUP_FIELDS = {
   owners: 'owners',
   ownership: 'ownership',
   phone: 'phone',
+  portalAddress: 'portalAddress',
   ssn: 'ssn',
   state: 'state',
-  subdomain: 'subdomain',
   website: 'website',
   zip: 'zip',
 } as const;
@@ -66,4 +66,4 @@ export const BUSINESS_FIELDS = [
 
 export const OWNERS_FIELDS = [SETUP_FIELDS.owners] as const;
 
-export const SUBDOMAIN_FIELDS = [SETUP_FIELDS.subdomain] as const;
+export const PORTAL_ADDRESS_FIELDS = [SETUP_FIELDS.portalAddress] as const;

@@ -12,7 +12,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PATHS } from '@/routes/paths.ts';
 import { CREATE_ACCOUNT_SETUP_ROUTE } from './createAccountSetupRoute.tsx';
-import { CHECK_DELAY_MS } from './data/checkSubdomain.ts';
+import { CHECK_DELAY_MS } from './data/checkPortalAddress.ts';
 import { DELAY_MS } from './data/submitApplication.ts';
 import { PROVIDER_IDS, SCREEN_IDS } from './ids.ts';
 // The About you and Beneficial owners screens load on demand. Importing them here loads their code
@@ -22,8 +22,8 @@ import './screens/OwnersScreen/OwnersScreen.tsx';
 import { getScreenOrder, SCREENS } from './steps.ts';
 
 const LATER = 'Set up payments later';
+const PORTAL_ADDRESS_HEADING = 'Choose your portal address';
 const PROVIDER_HEADING = 'How would you like to get paid?';
-const SUBDOMAIN_HEADING = 'Choose your portal address';
 
 const renderWizard = (initialPath: string = PATHS.createAccountSetup) => {
   const router = createMemoryRouter([CREATE_ACCOUNT_SETUP_ROUTE], {
@@ -152,11 +152,11 @@ const chooseProvider = async (
   await clickNext(user);
 };
 
-const fillSubdomain = async (
+const fillPortalAddress = async (
   user: ReturnType<typeof userEvent.setup>,
   name = 'biglaw',
 ) => {
-  await heading(SUBDOMAIN_HEADING);
+  await heading(PORTAL_ADDRESS_HEADING);
   await user.clear(screen.getByLabelText('Portal address'));
 
   if (name) {
@@ -168,26 +168,26 @@ const fillSubdomain = async (
 const finishCheck = () =>
   act(() => vi.advanceTimersByTimeAsync(CHECK_DELAY_MS));
 
-const passSubdomain = async (
+const passPortalAddress = async (
   user: ReturnType<typeof userEvent.setup>,
   name?: string,
 ) => {
-  await fillSubdomain(user, name);
+  await fillPortalAddress(user, name);
   await clickNext(user);
   await finishCheck();
 };
 
-// Set up payments later's Subdomain screen: fills it, presses Create portal and runs out its one request.
+// Set up payments later's Portal address screen: fills it, presses Create portal and runs out its one request.
 const createPortal = async (
   user: ReturnType<typeof userEvent.setup>,
   name?: string,
 ) => {
-  await fillSubdomain(user, name);
+  await fillPortalAddress(user, name);
   await user.click(screen.getByRole('button', { name: 'Create portal' }));
   await sendApplication();
 };
 
-// From the provider choice, picks one and moves past Subdomain (creating the portal on Set up payments
+// From the provider choice, picks one and moves past Portal address (creating the portal on Set up payments
 // later).
 const startPath = async (
   user: ReturnType<typeof userEvent.setup>,
@@ -198,7 +198,7 @@ const startPath = async (
   if (label === LATER) {
     await createPortal(user);
   } else {
-    await passSubdomain(user);
+    await passPortalAddress(user);
   }
 };
 
@@ -355,11 +355,11 @@ describe('CreateAccountSetup', () => {
   });
 
   describe('set up payments later', () => {
-    it('creates the portal and locks the subdomain', async () => {
+    it('creates the portal and locks the portal address', async () => {
       const { router, user } = renderWizard();
 
       await chooseProvider(user, LATER);
-      await heading(SUBDOMAIN_HEADING);
+      await heading(PORTAL_ADDRESS_HEADING);
 
       expect(
         screen.queryByRole('button', { name: 'Next' }),
@@ -383,7 +383,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, LATER);
-      await fillSubdomain(user);
+      await fillPortalAddress(user);
       await user.click(screen.getByRole('button', { name: 'Create portal' }));
       await act(() => vi.advanceTimersByTimeAsync(DELAY_MS));
 
@@ -401,7 +401,7 @@ describe('CreateAccountSetup', () => {
       const { router, user } = renderWizard();
 
       await chooseProvider(user, LATER);
-      await fillSubdomain(user);
+      await fillPortalAddress(user);
       await user.click(screen.getByRole('button', { name: 'Create portal' }));
       await act(() => router.navigate(-1));
       await heading(PROVIDER_HEADING);
@@ -416,7 +416,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, LATER);
-      await fillSubdomain(user);
+      await fillPortalAddress(user);
       await user.keyboard('{Enter}');
       await user.keyboard('{Enter}');
 
@@ -453,7 +453,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, LATER);
-      await fillSubdomain(user, 'late');
+      await fillPortalAddress(user, 'late');
       await user.keyboard('{Enter}');
       await sendApplication();
 
@@ -487,7 +487,7 @@ describe('CreateAccountSetup', () => {
     });
   });
 
-  describe('subdomain', () => {
+  describe('portal address', () => {
     it.each(['Usio', 'Set up payments later'])(
       '%s asks for it first',
       async (label) => {
@@ -495,7 +495,7 @@ describe('CreateAccountSetup', () => {
 
         await chooseProvider(user, label);
 
-        expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
+        expect(await heading(PORTAL_ADDRESS_HEADING)).toHaveFocus();
         expect(screen.getByLabelText('Portal address')).toHaveValue('');
         expect(screen.getByText('yourfirm.paymylawyer.cc')).toBeInTheDocument();
         expect(screen.getByRole('note')).toHaveTextContent(
@@ -525,7 +525,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await passSubdomain(user, name);
+      await passPortalAddress(user, name);
 
       const field = screen.getByLabelText('Portal address');
 
@@ -539,7 +539,7 @@ describe('CreateAccountSetup', () => {
         const { user } = renderWizard();
 
         await chooseProvider(user, 'Usio');
-        await passSubdomain(user, name);
+        await passPortalAddress(user, name);
 
         expect(await heading('Business details')).toBeInTheDocument();
       },
@@ -549,7 +549,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await fillSubdomain(user, ' BigLaw ');
+      await fillPortalAddress(user, ' BigLaw ');
 
       expect(screen.getByText('biglaw.paymylawyer.cc')).toBeInTheDocument();
 
@@ -563,7 +563,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await passSubdomain(user, name);
+      await passPortalAddress(user, name);
 
       const field = screen.getByLabelText('Portal address');
 
@@ -586,7 +586,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await fillSubdomain(user, 'taken');
+      await fillPortalAddress(user, 'taken');
       await user.keyboard('{Enter}');
       await finishCheck();
 
@@ -607,7 +607,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await passSubdomain(user, 'error');
+      await passPortalAddress(user, 'error');
 
       const alert = await screen.findByRole('alert');
 
@@ -630,7 +630,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await fillSubdomain(user);
+      await fillPortalAddress(user);
       await clickNext(user);
 
       expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled();
@@ -643,7 +643,7 @@ describe('CreateAccountSetup', () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await fillSubdomain(user);
+      await fillPortalAddress(user);
       const field = screen.getByLabelText('Portal address');
       await clickNext(user);
       await user.type(field, 'x');
@@ -659,7 +659,7 @@ describe('CreateAccountSetup', () => {
       const { router, user } = renderWizard();
 
       await chooseProvider(user, 'Usio');
-      await fillSubdomain(user);
+      await fillPortalAddress(user);
       await clickNext(user);
       await act(() => router.navigate(-1));
       await heading(PROVIDER_HEADING);
@@ -1119,10 +1119,10 @@ describe('CreateAccountSetup', () => {
       await clickBack(user);
       await heading('Business details');
       await clickBack(user);
-      await heading(SUBDOMAIN_HEADING);
+      await heading(PORTAL_ADDRESS_HEADING);
       await clickBack(user);
       await chooseProvider(user, LATER);
-      await heading(SUBDOMAIN_HEADING);
+      await heading(PORTAL_ADDRESS_HEADING);
       await clickBack(user);
       await startPath(user, provider);
       await heading('Business details');
@@ -1567,7 +1567,7 @@ describe('CreateAccountSetup', () => {
       },
     );
 
-    it('shows the subdomain with an Edit link', async () => {
+    it('shows the portal address with an Edit link', async () => {
       const { user } = await toReview();
 
       expect(section('Portal address')).toHaveTextContent(
@@ -1578,17 +1578,17 @@ describe('CreateAccountSetup', () => {
         screen.getByRole('link', { name: 'Edit portal address' }),
       );
 
-      expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
+      expect(await heading(PORTAL_ADDRESS_HEADING)).toHaveFocus();
       expect(screen.getByLabelText('Portal address')).toHaveValue('biglaw');
     });
 
-    it('checks a subdomain changed from Review', async () => {
+    it('checks a portal address changed from Review', async () => {
       const { user } = await toReview();
 
       await user.click(
         screen.getByRole('link', { name: 'Edit portal address' }),
       );
-      await fillSubdomain(user, 'taken');
+      await fillPortalAddress(user, 'taken');
       await user.click(screen.getByRole('button', { name: 'Back to review' }));
       await finishCheck();
 
@@ -1598,7 +1598,7 @@ describe('CreateAccountSetup', () => {
         'That portal address is already taken. Enter a different one.',
       );
 
-      await fillSubdomain(user, 'smalllaw');
+      await fillPortalAddress(user, 'smalllaw');
       await user.click(screen.getByRole('button', { name: 'Back to review' }));
       await finishCheck();
       await heading('Review & submit');
@@ -1739,7 +1739,7 @@ describe('CreateAccountSetup', () => {
       const { router, user } = renderWizard();
 
       await chooseProvider(user, provider);
-      await passSubdomain(user, 'late');
+      await passPortalAddress(user, 'late');
       await heading('Business details');
       await passBusinessDetails(user);
       await heading('Beneficial owners');
@@ -1757,11 +1757,11 @@ describe('CreateAccountSetup', () => {
       );
     });
 
-    it('returns to Subdomain when the name is taken at submit', async () => {
+    it('returns to Portal address when the name is taken at submit', async () => {
       const { user } = renderWizard();
 
       await chooseProvider(user, provider);
-      await passSubdomain(user, 'late');
+      await passPortalAddress(user, 'late');
       await heading('Business details');
       await passBusinessDetails(user);
       await heading('Beneficial owners');
@@ -1772,7 +1772,7 @@ describe('CreateAccountSetup', () => {
       );
       await sendApplication();
 
-      expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
+      expect(await heading(PORTAL_ADDRESS_HEADING)).toHaveFocus();
       expect(
         screen.getByLabelText('Portal address'),
       ).toHaveAccessibleDescription(
@@ -1971,15 +1971,15 @@ describe('CreateAccountSetup', () => {
       target: string,
     ) => {
       await chooseProvider(user, provider);
-      await heading(SUBDOMAIN_HEADING);
+      await heading(PORTAL_ADDRESS_HEADING);
 
       const title = () => screen.getByRole('heading', { level: 1 });
 
       while (title().textContent !== target) {
         const current = title().textContent;
 
-        if (current === SUBDOMAIN_HEADING) {
-          await passSubdomain(user);
+        if (current === PORTAL_ADDRESS_HEADING) {
+          await passPortalAddress(user);
           continue;
         }
 
@@ -2008,7 +2008,7 @@ describe('CreateAccountSetup', () => {
     });
 
     it.each([
-      ['Usio', SUBDOMAIN_HEADING, 'Step 1 of 5'],
+      ['Usio', PORTAL_ADDRESS_HEADING, 'Step 1 of 5'],
       ['Usio', 'Business details', 'Step 2 of 5'],
       ['Usio', 'About you', 'Step 2 of 5'],
       ['Usio', 'Beneficial owners', 'Step 3 of 5'],
@@ -2027,6 +2027,13 @@ describe('CreateAccountSetup', () => {
           .getByRole('heading', { level: 1 })
           .compareDocumentPosition(step) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
+    });
+    it('names the first Usio stage Portal address', async () => {
+      const { user } = renderWizard();
+
+      await walkTo(user, 'Usio', 'Business details');
+
+      expect(screen.getByText('Portal address')).toBeInTheDocument();
     });
   });
 
@@ -2100,10 +2107,10 @@ describe('CreateAccountSetup', () => {
       await act(() => router.navigate(-1));
       await heading('Business details');
       await act(() => router.navigate(-1));
-      await heading(SUBDOMAIN_HEADING);
+      await heading(PORTAL_ADDRESS_HEADING);
       await act(() => router.navigate(-1));
       await chooseProvider(user, LATER);
-      await heading(SUBDOMAIN_HEADING);
+      await heading(PORTAL_ADDRESS_HEADING);
       await act(() => router.navigate(-1));
       await startPath(user, 'Usio');
       await heading('Business details');

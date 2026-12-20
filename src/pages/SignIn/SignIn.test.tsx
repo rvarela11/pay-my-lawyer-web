@@ -150,7 +150,7 @@ describe('SignIn', () => {
     expect(screen.getByRole('alert')).toHaveFocus();
   });
 
-  it('goes to verification with only the email and subdomain', async () => {
+  it('goes to verification with only the email and portal address', async () => {
     const fields = renderPage();
 
     await signIn(fields, 'lawyer@example.com');
@@ -160,7 +160,7 @@ describe('SignIn', () => {
     ).toBeInTheDocument();
     expect(
       JSON.parse(screen.getByLabelText('Router state').textContent ?? ''),
-    ).toEqual({ email: 'lawyer@example.com', subdomain: 'demo-law' });
+    ).toEqual({ email: 'lawyer@example.com', portalAddress: 'demo-law' });
   });
 
   it('links to Create account and Forgot password', () => {
