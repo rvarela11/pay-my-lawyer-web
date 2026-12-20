@@ -35,7 +35,7 @@ export const SubdomainScreen = () => {
       <FormTextField
         autoComplete='off'
         format={toLowerCase}
-        label='Subdomain'
+        label='Portal address'
         name={SETUP_FIELDS.subdomain}
         // Read-only, not disabled, while the name is checked: it keeps focus, and the name can't change under
         // the check.
@@ -49,7 +49,7 @@ export const SubdomainScreen = () => {
       />
       <Stack useFlexGap>
         <Typography component='p' variant='body2'>
-          Portal address:
+          Clients pay and sign in at:
         </Typography>
         <Typography className={styles.address} component='p'>
           {getPortalAddress(subdomain.trim() || EXAMPLE_SUBDOMAIN)}

@@ -37,13 +37,11 @@ export const ReviewScreen = () => {
         <ReviewSection
           disabled={isSubmitting}
           editTo={SCREENS.subdomain.path}
-          title='Subdomain'
+          title='Portal address'
         >
-          <ReviewDetails>
-            <ReviewDetail label='Portal address'>
-              {getPortalAddress(values.subdomain)}
-            </ReviewDetail>
-          </ReviewDetails>
+          <Typography className={styles.address} component='p'>
+            {getPortalAddress(values.subdomain)}
+          </Typography>
         </ReviewSection>
         <ReviewSection
           disabled={isSubmitting}

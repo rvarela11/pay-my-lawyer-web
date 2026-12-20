@@ -6,8 +6,9 @@ import { SETUP_FIELDS } from '@/pages/CreateAccountSetup/fields.ts';
 import { markTouched } from './useWizardNavigation/screenChecks.ts';
 
 const CHECK_FAILED_MESSAGE =
-  'We could not confirm your subdomain is available. Try again later.';
-const TAKEN_MESSAGE = 'That subdomain is already taken. Enter a different one.';
+  'We could not confirm your portal address is available. Try again later.';
+const TAKEN_MESSAGE =
+  'That portal address is already taken. Enter a different one.';
 
 // Shows that another firm has the name. Marked touched too: a name sent with Enter never left the field,
 // and onTouched only re-checks touched fields, so the error would stay while a new name is typed and vanish

@@ -23,7 +23,7 @@ import { getScreenOrder, SCREENS } from './steps.ts';
 
 const LATER = 'Set up payments later';
 const PROVIDER_HEADING = 'How would you like to get paid?';
-const SUBDOMAIN_HEADING = 'Choose your subdomain';
+const SUBDOMAIN_HEADING = 'Choose your portal address';
 
 const renderWizard = (initialPath: string = PATHS.createAccountSetup) => {
   const router = createMemoryRouter([CREATE_ACCOUNT_SETUP_ROUTE], {
@@ -157,10 +157,10 @@ const fillSubdomain = async (
   name = 'biglaw',
 ) => {
   await heading(SUBDOMAIN_HEADING);
-  await user.clear(screen.getByLabelText('Subdomain'));
+  await user.clear(screen.getByLabelText('Portal address'));
 
   if (name) {
-    await paste(user, 'Subdomain', name);
+    await paste(user, 'Portal address', name);
   }
 };
 
@@ -372,7 +372,7 @@ describe('CreateAccountSetup', () => {
         screen.queryByRole('button', { name: 'Back' }),
       ).not.toBeInTheDocument();
 
-      for (const path of [PATHS.setupSubdomain, PATHS.setupProvider]) {
+      for (const path of [PATHS.setupPortalAddress, PATHS.setupProvider]) {
         await act(() => router.navigate(path));
 
         expect(await heading('Portal')).toBeInTheDocument();
@@ -437,11 +437,11 @@ describe('CreateAccountSetup', () => {
         await chooseProvider(user, LATER);
         await createPortal(user, name);
 
-        const field = screen.getByLabelText('Subdomain');
+        const field = screen.getByLabelText('Portal address');
 
         await waitFor(() =>
           expect(field).toHaveAccessibleDescription(
-            'That subdomain is already taken. Enter a different one.',
+            'That portal address is already taken. Enter a different one.',
           ),
         );
         expect(field).toHaveFocus();
@@ -457,11 +457,11 @@ describe('CreateAccountSetup', () => {
       await user.keyboard('{Enter}');
       await sendApplication();
 
-      const field = screen.getByLabelText('Subdomain');
+      const field = screen.getByLabelText('Portal address');
 
       await waitFor(() =>
         expect(field).toHaveAccessibleDescription(
-          'That subdomain is already taken. Enter a different one.',
+          'That portal address is already taken. Enter a different one.',
         ),
       );
 
@@ -482,7 +482,7 @@ describe('CreateAccountSetup', () => {
         'We could not create your portal. Try again later.',
       );
       expect(alert).toHaveFocus();
-      expect(screen.getByLabelText('Subdomain')).toHaveValue('fail');
+      expect(screen.getByLabelText('Portal address')).toHaveValue('fail');
       expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
     });
   });
@@ -496,7 +496,7 @@ describe('CreateAccountSetup', () => {
         await chooseProvider(user, label);
 
         expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
-        expect(screen.getByLabelText('Subdomain')).toHaveValue('');
+        expect(screen.getByLabelText('Portal address')).toHaveValue('');
         expect(screen.getByText('yourfirm.paymylawyer.cc')).toBeInTheDocument();
         expect(screen.getByRole('note')).toHaveTextContent(
           "The portal address can't be changed once it's created.",
@@ -505,7 +505,7 @@ describe('CreateAccountSetup', () => {
     );
 
     it.each([
-      ['', 'Subdomain is required'],
+      ['', 'Portal address is required'],
       ['ab', 'Enter at least 3 characters'],
       ['a'.repeat(64), 'Enter 63 characters or fewer'],
       ['big_law', 'Enter only lowercase letters, numbers and hyphens'],
@@ -515,11 +515,11 @@ describe('CreateAccountSetup', () => {
       ],
       [
         '-biglaw',
-        'Enter a subdomain that starts and ends with a letter or number',
+        'Enter a portal address that starts and ends with a letter or number',
       ],
       [
         'biglaw-',
-        'Enter a subdomain that starts and ends with a letter or number',
+        'Enter a portal address that starts and ends with a letter or number',
       ],
     ])('rejects "%s"', async (name, message) => {
       const { user } = renderWizard();
@@ -527,7 +527,7 @@ describe('CreateAccountSetup', () => {
       await chooseProvider(user, 'Usio');
       await passSubdomain(user, name);
 
-      const field = screen.getByLabelText('Subdomain');
+      const field = screen.getByLabelText('Portal address');
 
       await waitFor(() => expect(field).toHaveAccessibleDescription(message));
       expect(field).toHaveFocus();
@@ -565,10 +565,10 @@ describe('CreateAccountSetup', () => {
       await chooseProvider(user, 'Usio');
       await passSubdomain(user, name);
 
-      const field = screen.getByLabelText('Subdomain');
+      const field = screen.getByLabelText('Portal address');
 
       expect(field).toHaveAccessibleDescription(
-        'That subdomain is already taken. Enter a different one.',
+        'That portal address is already taken. Enter a different one.',
       );
       expect(field).toHaveFocus();
 
@@ -590,11 +590,11 @@ describe('CreateAccountSetup', () => {
       await user.keyboard('{Enter}');
       await finishCheck();
 
-      const field = screen.getByLabelText('Subdomain');
+      const field = screen.getByLabelText('Portal address');
 
       await waitFor(() =>
         expect(field).toHaveAccessibleDescription(
-          'That subdomain is already taken. Enter a different one.',
+          'That portal address is already taken. Enter a different one.',
         ),
       );
 
@@ -612,10 +612,10 @@ describe('CreateAccountSetup', () => {
       const alert = await screen.findByRole('alert');
 
       expect(alert).toHaveTextContent(
-        'We could not confirm your subdomain is available. Try again later.',
+        'We could not confirm your portal address is available. Try again later.',
       );
       expect(alert).toHaveFocus();
-      expect(screen.getByLabelText('Subdomain')).toHaveValue('error');
+      expect(screen.getByLabelText('Portal address')).toHaveValue('error');
 
       await clickNext(user);
 
@@ -644,7 +644,7 @@ describe('CreateAccountSetup', () => {
 
       await chooseProvider(user, 'Usio');
       await fillSubdomain(user);
-      const field = screen.getByLabelText('Subdomain');
+      const field = screen.getByLabelText('Portal address');
       await clickNext(user);
       await user.type(field, 'x');
 
@@ -1570,26 +1570,32 @@ describe('CreateAccountSetup', () => {
     it('shows the subdomain with an Edit link', async () => {
       const { user } = await toReview();
 
-      expect(valueOf(section('Subdomain'), 'Portal address')).toHaveTextContent(
+      expect(section('Portal address')).toHaveTextContent(
         'biglaw.paymylawyer.cc',
       );
 
-      await user.click(screen.getByRole('link', { name: 'Edit subdomain' }));
+      await user.click(
+        screen.getByRole('link', { name: 'Edit portal address' }),
+      );
 
       expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
-      expect(screen.getByLabelText('Subdomain')).toHaveValue('biglaw');
+      expect(screen.getByLabelText('Portal address')).toHaveValue('biglaw');
     });
 
     it('checks a subdomain changed from Review', async () => {
       const { user } = await toReview();
 
-      await user.click(screen.getByRole('link', { name: 'Edit subdomain' }));
+      await user.click(
+        screen.getByRole('link', { name: 'Edit portal address' }),
+      );
       await fillSubdomain(user, 'taken');
       await user.click(screen.getByRole('button', { name: 'Back to review' }));
       await finishCheck();
 
-      expect(screen.getByLabelText('Subdomain')).toHaveAccessibleDescription(
-        'That subdomain is already taken. Enter a different one.',
+      expect(
+        screen.getByLabelText('Portal address'),
+      ).toHaveAccessibleDescription(
+        'That portal address is already taken. Enter a different one.',
       );
 
       await fillSubdomain(user, 'smalllaw');
@@ -1597,7 +1603,7 @@ describe('CreateAccountSetup', () => {
       await finishCheck();
       await heading('Review & submit');
 
-      expect(valueOf(section('Subdomain'), 'Portal address')).toHaveTextContent(
+      expect(section('Portal address')).toHaveTextContent(
         'smalllaw.paymylawyer.cc',
       );
     });
@@ -1767,13 +1773,15 @@ describe('CreateAccountSetup', () => {
       await sendApplication();
 
       expect(await heading(SUBDOMAIN_HEADING)).toHaveFocus();
-      expect(screen.getByLabelText('Subdomain')).toHaveAccessibleDescription(
-        'That subdomain is already taken. Enter a different one.',
+      expect(
+        screen.getByLabelText('Portal address'),
+      ).toHaveAccessibleDescription(
+        'That portal address is already taken. Enter a different one.',
       );
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
-      await user.clear(screen.getByLabelText('Subdomain'));
-      await paste(user, 'Subdomain', 'biglaw');
+      await user.clear(screen.getByLabelText('Portal address'));
+      await paste(user, 'Portal address', 'biglaw');
       await user.click(screen.getByRole('button', { name: 'Back to review' }));
       await finishCheck();
       await heading('Review & submit');
