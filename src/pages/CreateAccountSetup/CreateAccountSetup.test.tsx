@@ -612,7 +612,7 @@ describe('CreateAccountSetup', () => {
       const alert = await screen.findByRole('alert');
 
       expect(alert).toHaveTextContent(
-        'We could not check your subdomain. Try again later.',
+        'We could not confirm your subdomain is available. Try again later.',
       );
       expect(alert).toHaveFocus();
       expect(screen.getByLabelText('Subdomain')).toHaveValue('error');
