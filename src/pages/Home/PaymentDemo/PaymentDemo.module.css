@@ -127,13 +127,15 @@
   animation: travel-down 1.1s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 
+/* The side padding shrinks on narrow phones, so the invoice table fits inside the hero at 320px. */
 .panel {
   background-color: var(--mui-palette-background-paper);
   border-radius: var(--mui-shape-borderRadius);
   color: var(--mui-palette-primary-main);
   display: flex;
   flex-direction: column;
-  padding: calc(var(--mui-spacing) * 2.5);
+  padding: calc(var(--mui-spacing) * 2.5)
+    min(calc(var(--mui-spacing) * 2.5), 4vw);
 }
 
 .totals {
@@ -183,8 +185,8 @@
   display: inline-flex;
   gap: calc(var(--mui-spacing) / 2);
   justify-content: center;
-  min-width: calc(var(--mui-spacing) * 10);
-  padding: 2px calc(var(--mui-spacing) * 1.25);
+  min-width: calc(var(--mui-spacing) * 8);
+  padding: 2px var(--mui-spacing);
   white-space: nowrap;
 }
 
