@@ -112,7 +112,7 @@ export const ProviderScreen = () => {
                 ),
               )}
               <FormControlLabel
-                className={styles.later}
+                className={styles.option}
                 control={
                   <Radio
                     slotProps={{
