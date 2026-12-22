@@ -67,7 +67,7 @@ export const ProviderScreen = () => {
               {PROVIDER_OPTIONS.map(
                 ({ accepts, label, needs, value }, index) => (
                   <FormControlLabel
-                    className={`${styles.option} ${styles.card}`}
+                    className={styles.option}
                     control={
                       <Radio
                         // The form focuses the first option when Next is pressed without a choice.
@@ -112,7 +112,7 @@ export const ProviderScreen = () => {
                 ),
               )}
               <FormControlLabel
-                className={`${styles.option} ${styles.later}`}
+                className={styles.option}
                 control={
                   <Radio
                     slotProps={{
