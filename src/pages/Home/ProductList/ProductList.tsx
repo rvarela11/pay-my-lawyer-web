@@ -6,12 +6,7 @@ export const ProductList = () => (
   <ul className={styles.list} role='list'>
     {PRODUCTS.map(({ description, name }) => (
       <li key={name} className={styles.row}>
-        <Grid
-          className={styles.columns}
-          columnSpacing={3}
-          container
-          rowSpacing={1}
-        >
+        <Grid className={styles.columns} container spacing={{ lg: 3, xs: 1 }}>
           <Grid size={{ lg: 7, xs: 12 }}>
             <Typography component='h3' variant='h3'>
               {name}
