@@ -11,6 +11,7 @@
   isolation: isolate;
   padding: calc(var(--mui-spacing) * 3) calc(var(--mui-spacing) * 1.5);
   position: relative;
+  transition: color 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* The accent drops from the top rule on hover. */
@@ -23,6 +24,16 @@
   transform-origin: top;
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   z-index: -1;
+}
+
+.row:hover,
+.row:focus-visible {
+  color: var(--on-accent);
+}
+
+/* The ring sits outside the row on the light page, so it stays ink when the row's text turns white. */
+.row:focus-visible {
+  outline-color: var(--mui-palette-primary-main);
 }
 
 .row:hover::before,
@@ -58,6 +69,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .row,
   .row::before {
     transition: none;
   }

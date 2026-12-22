@@ -48,7 +48,7 @@ export const PRODUCTS: Product[] = [
     name: 'Billing and invoicing',
   },
   {
-    accent: PRODUCT_ACCENTS.green,
+    accent: PRODUCT_ACCENTS.violet,
     description: 'Keep client details and payment history in one place.',
     details:
       'Pull up how to reach a client and what they’ve paid before you call or meet them.',
