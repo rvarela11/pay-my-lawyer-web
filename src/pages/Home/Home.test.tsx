@@ -24,8 +24,8 @@ describe('Home', () => {
         .getAllByRole('heading', { level: 3 })
         .map(({ textContent }) => textContent),
     ).toEqual([
-      'Payment processing',
       'Billing and invoicing',
+      'Payment processing',
       'Client records',
       'Appointment calendar',
     ]);

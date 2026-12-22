@@ -15,9 +15,15 @@
 }
 
 .heroTitle {
-  max-width: 10ch;
+  max-width: 12ch;
 }
 
 .splitTitle {
   max-width: 14ch;
+}
+
+@media (min-width: 600px) {
+  .heroEnding {
+    white-space: nowrap;
+  }
 }
