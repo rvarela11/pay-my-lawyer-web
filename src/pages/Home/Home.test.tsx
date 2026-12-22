@@ -25,14 +25,12 @@ describe('Home', () => {
         .map(({ textContent }) => textContent),
     ).toEqual([
       'Billing and invoicing',
-      'Payment processing',
+      'Payments',
       'Client records',
       'Appointment calendar',
     ]);
     expect(
-      section.getByText(
-        'Send invoices to clients and track what has been paid.',
-      ),
+      section.getByText('Create an invoice, send it and see when it’s paid.'),
     ).toBeVisible();
   });
 });

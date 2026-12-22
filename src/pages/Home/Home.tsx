@@ -55,7 +55,7 @@ export const Home = () => {
               component='p'
               variant='h2'
             >
-              From invoice to paid.
+              From invoice to&nbsp;paid.
             </Typography>
           </Grid>
           <Grid size={{ md: 8, xs: 12 }}>
