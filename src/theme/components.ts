@@ -20,25 +20,13 @@ const inkOutline = (outline: string) => ({
 });
 
 export const COMPONENTS = {
-  // MUI's pale error and warning fills nearly disappear on the off-white page, so errors fill with the palette's pink and
-  // warnings with its yellow, with ink text. The icons keep MUI's red and orange.
+  // MUI's pale alert fills nearly disappear on the off-white page, so a border in the icon's color marks the alert's edges.
   MuiAlert: {
-    variants: [
-      {
-        props: { severity: 'error' },
-        style: {
-          backgroundColor: 'var(--mui-palette-brand-pink)',
-          color: 'var(--mui-palette-primary-main)',
-        },
-      },
-      {
-        props: { severity: 'warning' },
-        style: {
-          backgroundColor: 'var(--mui-palette-brand-yellow)',
-          color: 'var(--mui-palette-primary-main)',
-        },
-      },
-    ],
+    styleOverrides: {
+      root: ({ ownerState }) => ({
+        border: `1px solid var(--mui-palette-${ownerState.severity}-main)`,
+      }),
+    },
   },
   // MUI's medium button is ~36px tall; raise it to a 44px touch target (WCAG 2.5.5) so components don't set heights one by one.
   // Keyboard focus draws the site's 3px ring in ink instead of MUI's grey ripple, which is too faint (WCAG 1.4.11). Ink, not

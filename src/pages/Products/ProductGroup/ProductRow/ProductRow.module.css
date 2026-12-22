@@ -1,6 +1,5 @@
 /* Spaced like the product list on Home, with the same number style. Each row opens with a line in its product's color, the fill its
-   Home row takes on hover; ink lines mark sections, color lines mark products. Pastels fade at hairline weights, so the line is two
-   spacing units thick.
+   Home row takes on hover; ink lines mark sections, color lines mark products.
    The scroll margin clears the sticky header (about 66px) with room to spare when a link jumps here. */
 .row {
   border-top: calc(var(--mui-spacing) * 2) solid var(--accent);
