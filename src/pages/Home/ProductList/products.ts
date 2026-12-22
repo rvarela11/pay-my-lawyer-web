@@ -5,19 +5,21 @@ type Product = {
 
 export const PRODUCTS: Product[] = [
   {
-    description: 'Send invoices to clients and track what has been paid.',
+    description: 'Create an invoice, send it and see when it’s paid.',
     name: 'Billing and invoicing',
   },
   {
-    description: 'Accept cash, card, check or digital transfers in one app.',
-    name: 'Payment processing',
+    description:
+      'Take cards and bank transfers online, and record cash and checks.',
+    name: 'Payments',
   },
   {
-    description: 'Keep client details and payment history in one place.',
+    description: 'Look up any client’s details, invoices and payments.',
     name: 'Client records',
   },
   {
-    description: 'Schedule meetings and court dates, and charge for paid ones.',
+    description:
+      'Schedule meetings and court dates, and charge for consultations.',
     name: 'Appointment calendar',
   },
 ];
