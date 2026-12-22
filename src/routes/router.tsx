@@ -8,7 +8,6 @@ import { ErrorPage } from '../pages/ErrorPage.tsx';
 import { Home } from '../pages/Home/Home.tsx';
 import { NotFound } from '../pages/NotFound.tsx';
 import { Privacy } from '../pages/Privacy.tsx';
-import { Products } from '../pages/Products/Products.tsx';
 import { SignIn } from '../pages/SignIn/SignIn.tsx';
 import { SignInVerify } from '../pages/SignInVerify/SignInVerify.tsx';
 import { Terms } from '../pages/Terms.tsx';
@@ -22,7 +21,6 @@ export const router = createBrowserRouter(
       errorElement: <ErrorPage />,
       children: [
         { index: true, element: <Home /> },
-        { path: PATHS.products, element: <Products /> },
         { path: PATHS.aboutUs, element: <About /> },
         { path: PATHS.contactUs, element: <Contact /> },
         { path: PATHS.createAccount, element: <CreateAccount /> },

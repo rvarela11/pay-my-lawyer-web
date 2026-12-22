@@ -6,7 +6,6 @@ export const PATHS = {
   createAccountSetup: '/create-account/setup',
   forgotPassword: '/forgot-password',
   privacy: '/privacy',
-  products: '/products',
   setupAbout: '/create-account/setup/about',
   setupBusiness: '/create-account/setup/business',
   setupOwners: '/create-account/setup/owners',

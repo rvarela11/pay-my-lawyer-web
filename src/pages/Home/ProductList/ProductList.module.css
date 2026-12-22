@@ -3,74 +3,13 @@
 }
 
 .row {
-  align-items: center;
   border-top: 1px solid var(--mui-palette-primary-main);
-  display: grid;
-  gap: calc(var(--mui-spacing) * 2);
-  grid-template-columns: 2.5ch minmax(0, 1fr) auto;
-  isolation: isolate;
-  padding: calc(var(--mui-spacing) * 3) calc(var(--mui-spacing) * 1.5);
-  position: relative;
-  transition: color 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  padding: calc(var(--mui-spacing) * 3) 0;
 }
 
-/* The accent drops from the top rule on hover. */
-.row::before {
-  background-color: var(--accent);
-  content: '';
-  inset: 0;
-  position: absolute;
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-  z-index: -1;
-}
-
-.row:hover,
-.row:focus-visible {
-  color: var(--on-accent);
-}
-
-/* The ring sits outside the row on the light page, so it stays ink when the row's text turns white. */
-.row:focus-visible {
-  outline-color: var(--mui-palette-primary-main);
-}
-
-.row:hover::before,
-.row:focus-visible::before {
-  transform: scaleY(1);
-}
-
-.number {
-  align-self: start;
-  font-variant-numeric: tabular-nums;
-  padding-top: calc(var(--mui-spacing) * 1.25);
-}
-
-.description {
-  max-width: 46ch;
-}
-
-.arrow {
-  align-items: center;
-  background-color: var(--mui-palette-primary-main);
-  border-radius: 50%;
-  color: var(--mui-palette-primary-contrastText);
-  display: inline-flex;
-  height: 32px;
-  justify-content: center;
-  width: 32px;
-}
-
-@media (min-width: 900px) {
-  .text {
+/* Side by side, the description lines up with the name. */
+@media (min-width: 1200px) {
+  .columns {
     align-items: baseline;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .row,
-  .row::before {
-    transition: none;
   }
 }
