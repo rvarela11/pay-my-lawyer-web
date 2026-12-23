@@ -15,8 +15,13 @@ export const Logo = ({ onClick }: Props) => (
     onClick={onClick}
     to={PATHS.home}
     underline='none'
-    variant='h6'
   >
-    Pay My Lawyer
+    <img
+      alt=''
+      className={styles.image}
+      height={112}
+      src={`${import.meta.env.BASE_URL}logo.svg`}
+      width={282}
+    />
   </Link>
 );

@@ -5,8 +5,10 @@ footer.footer {
   padding-block: clamp(32px, 3vw, 48px) calc(var(--mui-spacing) * 3);
 }
 
-.wordmark {
-  max-width: 7ch;
+.logo {
+  align-self: flex-start;
+  height: 80px;
+  width: auto;
 }
 
 .columns {
