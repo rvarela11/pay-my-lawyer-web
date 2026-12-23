@@ -14,9 +14,13 @@ export const Footer = () => (
         spacing={{ md: 6, xs: 5 }}
         useFlexGap
       >
-        <Typography className={styles.wordmark} component='p' variant='h2'>
-          Pay My Lawyer
-        </Typography>
+        <img
+          alt='Pay My Lawyer'
+          className={styles.logo}
+          height={112}
+          src={`${import.meta.env.BASE_URL}logo-white.svg`}
+          width={282}
+        />
 
         <Stack
           className={styles.contact}

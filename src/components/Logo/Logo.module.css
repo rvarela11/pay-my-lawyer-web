@@ -1,5 +1,9 @@
+.image {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
 .logo {
   display: inline-block;
-  line-height: 1;
-  max-width: 7ch;
 }
