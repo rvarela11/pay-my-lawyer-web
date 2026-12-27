@@ -1,0 +1,13 @@
+/* A long email has no spaces to break at. */
+.alert {
+  overflow-wrap: anywhere;
+}
+
+/* MUI centers a link that is a button, which drops it below the sentence. */
+.differentEmail {
+  vertical-align: baseline;
+}
+
+.signIn {
+  align-self: flex-start;
+}

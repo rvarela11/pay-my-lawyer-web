@@ -1,0 +1,4 @@
+{
+  "serverError": { "body": "Internal error", "status": 500 },
+  "success": { "body": "OK", "status": 200 }
+}
