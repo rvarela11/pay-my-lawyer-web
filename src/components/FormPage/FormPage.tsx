@@ -7,12 +7,12 @@ import { Section } from '../Section/Section.tsx';
 type Props = {
   alert?: ReactNode;
   children: ReactNode;
-  subtitle: ReactNode;
+  subtitle?: ReactNode;
   title: string;
   titleId: string;
 };
 
-// The narrow page around Sign in and Create account: heading, a line under it, an optional alert, then the form.
+// The narrow page around Sign in, Create account and Forgot password: heading, an optional line under it, an optional alert, then the form.
 export const FormPage = ({
   alert,
   children,
@@ -26,7 +26,7 @@ export const FormPage = ({
         <Typography component='h1' id={titleId} variant='h4'>
           {title}
         </Typography>
-        <Typography component='p'>{subtitle}</Typography>
+        {subtitle && <Typography component='p'>{subtitle}</Typography>}
       </Stack>
       <Stack className={styles.body} spacing={3} useFlexGap>
         {alert}

@@ -5,6 +5,7 @@ import { Contact } from '../pages/Contact.tsx';
 import { CreateAccount } from '../pages/CreateAccount/CreateAccount.tsx';
 import { CREATE_ACCOUNT_SETUP_ROUTE } from '../pages/CreateAccountSetup/createAccountSetupRoute.tsx';
 import { ErrorPage } from '../pages/ErrorPage.tsx';
+import { ForgotPassword } from '../pages/ForgotPassword/ForgotPassword.tsx';
 import { Home } from '../pages/Home/Home.tsx';
 import { NotFound } from '../pages/NotFound.tsx';
 import { Privacy } from '../pages/Privacy.tsx';
@@ -25,6 +26,7 @@ export const router = createBrowserRouter(
         { path: PATHS.contactUs, element: <Contact /> },
         { path: PATHS.createAccount, element: <CreateAccount /> },
         CREATE_ACCOUNT_SETUP_ROUTE,
+        { path: PATHS.forgotPassword, element: <ForgotPassword /> },
         { path: PATHS.signIn, element: <SignIn /> },
         { path: PATHS.signInVerify, element: <SignInVerify /> },
         { path: PATHS.terms, element: <Terms /> },
