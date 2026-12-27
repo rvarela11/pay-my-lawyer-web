@@ -9,6 +9,7 @@ import { ForgotPassword } from '../pages/ForgotPassword/ForgotPassword.tsx';
 import { Home } from '../pages/Home/Home.tsx';
 import { NotFound } from '../pages/NotFound.tsx';
 import { Privacy } from '../pages/Privacy.tsx';
+import { ResetPassword } from '../pages/ResetPassword/ResetPassword.tsx';
 import { SignIn } from '../pages/SignIn/SignIn.tsx';
 import { SignInVerify } from '../pages/SignInVerify/SignInVerify.tsx';
 import { Terms } from '../pages/Terms.tsx';
@@ -27,6 +28,7 @@ export const router = createBrowserRouter(
         { path: PATHS.createAccount, element: <CreateAccount /> },
         CREATE_ACCOUNT_SETUP_ROUTE,
         { path: PATHS.forgotPassword, element: <ForgotPassword /> },
+        { path: PATHS.resetPassword, element: <ResetPassword /> },
         { path: PATHS.signIn, element: <SignIn /> },
         { path: PATHS.signInVerify, element: <SignInVerify /> },
         { path: PATHS.terms, element: <Terms /> },
