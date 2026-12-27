@@ -16,7 +16,8 @@ import {
   forgotPasswordSchema,
 } from './validation.ts';
 
-const SERVER_ERROR_MESSAGE = 'We could not send the link. Try again later.';
+const SERVER_ERROR_MESSAGE =
+  'We could not send the reset link. Try again later.';
 
 export const ForgotPassword = () => {
   const alertRef = useRef<HTMLDivElement>(null);

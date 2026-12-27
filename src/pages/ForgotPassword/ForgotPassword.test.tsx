@@ -89,7 +89,7 @@ describe('ForgotPassword', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(
-      'We could not send the link. Try again later.',
+      'We could not send the reset link. Try again later.',
     );
     await waitFor(() => expect(alert).toHaveFocus());
     expect(page.email).toHaveValue('error@example.com');
