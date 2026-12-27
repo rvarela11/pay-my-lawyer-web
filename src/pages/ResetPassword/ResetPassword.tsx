@@ -6,8 +6,8 @@ import { useLocation } from 'react-router';
 import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PasswordField } from '@/components/PasswordField/PasswordField.tsx';
 import { FIELDS } from './fields.ts';
-import { LinkExpired } from './LinkExpired/LinkExpired.tsx';
-import { PasswordUpdated } from './PasswordUpdated/PasswordUpdated.tsx';
+import { LinkExpired } from './LinkExpired.tsx';
+import { PasswordUpdated } from './PasswordUpdated.tsx';
 import { submitResetPassword } from './submitResetPassword.ts';
 import {
   PASSWORD_MIN_LENGTH,
