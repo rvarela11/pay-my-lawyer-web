@@ -21,6 +21,7 @@ export const callApi = async <Answer>({
   const session = withToken ? getSession() : null;
 
   try {
+    // Without <unknown>, axios types the answer as any. The schema gives it its real type.
     const { data } = await axios.post<unknown>(path, body, {
       baseURL: import.meta.env.VITE_API_URL,
       headers: session ? { Authorization: `Bearer ${session.token}` } : {},
