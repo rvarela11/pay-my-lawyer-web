@@ -1,11 +1,11 @@
+import axios, { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import { createSampleError } from '@/mocks/createSampleError.ts';
 import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { isSignedIn, saveSession } from '@/session/session.ts';
-import { ApiError } from './ApiError.ts';
 import { callApi } from './callApi.ts';
 
-const fetchMock = vi.fn<typeof fetch>();
 const schema = z.object({ code: z.string() });
 
 const call = (withToken?: boolean) =>
@@ -14,59 +14,55 @@ const call = (withToken?: boolean) =>
 describe('callApi', () => {
   beforeEach(() => {
     vi.stubEnv('VITE_API_URL', 'http://api.test');
-    vi.stubGlobal('fetch', fetchMock);
     saveSession(createSampleSession());
   });
 
   afterEach(() => {
-    fetchMock.mockReset();
     sessionStorage.clear();
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
   it.each([
-    [true, 'Bearer sample-token'],
-    [false, null],
-  ])('with withToken: %s, sends the token: %s', async (withToken, expected) => {
-    fetchMock.mockResolvedValue(Response.json({ code: 'abc' }));
+    [true, { Authorization: 'Bearer sample-token' }],
+    [false, {}],
+  ])('with withToken: %s, sends the headers %j', async (withToken, headers) => {
+    const post = vi
+      .spyOn(axios, 'post')
+      .mockResolvedValue({ data: { code: 'abc' } });
 
     await expect(call(withToken)).resolves.toEqual({ code: 'abc' });
-
-    const [url, options] = fetchMock.mock.calls[0];
-
-    expect(url).toBe('http://api.test/api/thing');
-    expect(options).toMatchObject({ body: '{"a":1}', method: 'POST' });
-    expect(new Headers(options?.headers).get('Authorization')).toBe(expected);
+    expect(post).toHaveBeenCalledExactlyOnceWith(
+      '/api/thing',
+      { a: 1 },
+      { baseURL: 'http://api.test', headers },
+    );
   });
 
   it.each([
-    ['a refused token', true, 401, false],
-    ['a 401 on a public request', false, 401, true],
-    ['any other error', true, 500, true],
-  ])(
-    'throws for %s, and only a refused token signs out',
-    async (_, withToken, status, signedIn) => {
-      fetchMock.mockResolvedValue(Response.json({}, { status }));
+    ['signs out after a refused token', true, 401, false],
+    ['stays signed in after a 401 on a public request', false, 401, true],
+    ['stays signed in after any other error', true, 500, true],
+  ])('%s', async (_, withToken, status, signedIn) => {
+    const error = createSampleError(status);
+    vi.spyOn(axios, 'post').mockRejectedValue(error);
 
-      const error = await call(withToken).catch((reason: unknown) => reason);
+    await expect(call(withToken)).rejects.toBe(error);
+    expect(isSignedIn()).toBe(signedIn);
+  });
 
-      expect(error).toBeInstanceOf(ApiError);
-      expect(error).toHaveProperty('status', status);
-      expect(isSignedIn()).toBe(signedIn);
+  it("throws when the API can't be reached", async () => {
+    vi.spyOn(axios, 'post').mockRejectedValue(new AxiosError('Network Error'));
+
+    await expect(call()).rejects.toThrow('Network Error');
+  });
+
+  it.each([{ other: 1 }, '<html>'])(
+    'throws for an unexpected answer: %j',
+    async (data) => {
+      vi.spyOn(axios, 'post').mockResolvedValue({ data });
+
+      await expect(call()).rejects.toThrow(z.ZodError);
     },
   );
-
-  it.each([
-    ['no connection', () => Promise.reject(new TypeError('Failed to fetch'))],
-    ['the wrong fields', () => Promise.resolve(Response.json({ other: 1 }))],
-    ['a page instead of JSON', () => Promise.resolve(new Response('<html>'))],
-  ])('throws an ApiError without a status for %s', async (_, answer) => {
-    fetchMock.mockImplementation(answer);
-
-    const error = await call().catch((reason: unknown) => reason);
-
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error).toHaveProperty('status', undefined);
-  });
 });

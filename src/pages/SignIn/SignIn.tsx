@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Link, Stack, TextField } from '@mui/material';
+import { isAxiosError } from 'axios';
 import { useEffect, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import { ApiError } from '@/api/ApiError.ts';
 import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PasswordField } from '@/components/PasswordField/PasswordField.tsx';
 import { PATHS } from '@/routes/paths.ts';
@@ -54,7 +54,7 @@ export const SignIn = () => {
         await navigate(subdomain ? PATHS.portal : PATHS.createAccountSetup);
       }
     } catch (error) {
-      const isWrong = error instanceof ApiError && error.status === 401;
+      const isWrong = isAxiosError(error) && error.status === 401;
 
       setError('root.serverError', {
         message: isWrong ? WRONG_CREDENTIALS_MESSAGE : SERVER_ERROR_MESSAGE,
