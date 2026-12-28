@@ -8,8 +8,7 @@ import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PasswordField } from '@/components/PasswordField/PasswordField.tsx';
 import { PATHS } from '@/routes/paths.ts';
 import { saveSession } from '@/session/session.ts';
-import { getPortalUrl } from '@/utils/getPortalUrl.ts';
-import { leaveTo } from '@/utils/leaveTo.ts';
+import { openPortal } from '@/utils/openPortal.ts';
 import { FIELDS } from './fields.ts';
 import styles from './SignIn.module.css';
 import { submitSignIn } from './submitSignIn.ts';
@@ -44,15 +43,14 @@ export const SignIn = () => {
     try {
       const session = await submitSignIn(values);
       const { subdomain } = session;
-      const portalUrl = subdomain && getPortalUrl(subdomain);
 
       saveSession(session);
 
-      if (portalUrl) {
-        await leaveTo(portalUrl);
-      } else {
-        await navigate(subdomain ? PATHS.portal : PATHS.createAccountSetup);
+      if (subdomain) {
+        await openPortal(subdomain);
       }
+
+      await navigate(subdomain ? PATHS.portal : PATHS.createAccountSetup);
     } catch (error) {
       const isWrong = isAxiosError(error) && error.status === 401;
 

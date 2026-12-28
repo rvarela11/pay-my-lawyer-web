@@ -1,9 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axios from 'axios';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/App.tsx';
 import { SetupGuard } from '@/components/SetupGuard/SetupGuard.tsx';
+import { createSampleError } from '@/mocks/createSampleError.ts';
 import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { CreateAccount } from '@/pages/CreateAccount/CreateAccount.tsx';
 import { Portal } from '@/pages/Portal/Portal.tsx';
@@ -48,12 +50,21 @@ const renderApp = (path: string) => {
   return { router, user: userEvent.setup() };
 };
 
+const stubPortal = () => {
+  const replace = vi.fn();
+  vi.stubEnv('VITE_PORTAL_URL', 'https://{subdomain}.example.com/login');
+  vi.stubGlobal('location', { replace });
+
+  return replace;
+};
+
 const findHeading = (name: string) =>
   screen.findByRole('heading', { level: 1, name }, { timeout: 3000 });
 
 describe('staying signed in', () => {
   afterEach(() => {
     sessionStorage.clear();
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.useRealTimers();
@@ -77,7 +88,7 @@ describe('staying signed in', () => {
       screen.queryByRole('link', { name: 'Sign in' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('link', { name: 'Go to your portal' }),
+      screen.queryByRole('button', { name: 'Go to your portal' }),
     ).not.toBeInTheDocument();
   });
 
@@ -93,9 +104,7 @@ describe('staying signed in', () => {
   });
 
   it("goes straight to the firm's address, with the button still loading", async () => {
-    const replace = vi.fn();
-    vi.stubEnv('VITE_PORTAL_URL', 'https://{subdomain}.example.com/login');
-    vi.stubGlobal('location', { replace });
+    const replace = stubPortal();
     const { router, user } = renderApp(PATHS.signIn);
     const button = screen.getByRole('button', { name: 'Sign in' });
 
@@ -115,9 +124,7 @@ describe('staying signed in', () => {
   });
 
   it("opens the firm's own address when there is one", async () => {
-    const replace = vi.fn();
-    vi.stubEnv('VITE_PORTAL_URL', 'https://{subdomain}.example.com/login');
-    vi.stubGlobal('location', { replace });
+    const replace = stubPortal();
     saveSession(createSampleSession('demo'));
     renderApp(PATHS.portal);
 
@@ -148,13 +155,100 @@ describe('staying signed in', () => {
     expect(await findHeading(heading)).toBeInTheDocument();
   });
 
-  it('links to the portal from the header', async () => {
+  it('shows the portal page from the header when there is no portal to open', async () => {
     saveSession(createSampleSession('demo'));
     const { user } = renderApp(PATHS.home);
 
-    await user.click(screen.getByRole('link', { name: 'Go to your portal' }));
+    await user.click(screen.getByRole('button', { name: 'Go to your portal' }));
 
     expect(await findHeading('Your portal')).toBeInTheDocument();
+  });
+
+  describe('with a one-time code', () => {
+    const openFromHeader = async () => {
+      const { user } = renderApp(PATHS.home);
+      await user.click(
+        screen.getByRole('button', { name: 'Go to your portal' }),
+      );
+    };
+
+    const openFromMobileMenu = async () => {
+      const { user } = renderApp(PATHS.home);
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      // The open menu hides the header, so this finds the menu's own button.
+      await user.click(
+        screen.getByRole('button', { name: 'Go to your portal' }),
+      );
+    };
+
+    const openPortalPage = () => {
+      renderApp(PATHS.portal);
+    };
+
+    it.each([
+      ['the header', openFromHeader],
+      ['the mobile menu', openFromMobileMenu],
+      ['the portal page', openPortalPage],
+    ])('opens the portal from %s', async (_, open) => {
+      const replace = stubPortal();
+      vi.stubEnv('VITE_API_URL', 'http://api.test');
+      const request = vi
+        .spyOn(axios, 'request')
+        .mockResolvedValue({ data: { code: 'abc' } });
+      saveSession(createSampleSession('demo'));
+
+      await open();
+
+      await waitFor(() =>
+        expect(replace).toHaveBeenCalledExactlyOnceWith(
+          'https://demo.example.com/login#handoff=abc',
+        ),
+      );
+      expect(request).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          headers: { Authorization: 'Bearer sample-token' },
+          method: 'POST',
+          url: '/api/auth/portal-handoff',
+        }),
+      );
+    });
+
+    it('adds the code after signing in', async () => {
+      const replace = stubPortal();
+      vi.stubEnv('VITE_API_URL', 'http://api.test');
+      vi.spyOn(axios, 'request')
+        .mockResolvedValueOnce({ data: createSampleSession('demo') })
+        .mockResolvedValueOnce({ data: { code: 'abc' } });
+      const { user } = renderApp(PATHS.signIn);
+
+      await user.type(screen.getByLabelText('Email'), 'demo@example.com');
+      await user.type(screen.getByLabelText('Password'), 'password1');
+      await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+      await waitFor(() =>
+        expect(replace).toHaveBeenCalledExactlyOnceWith(
+          'https://demo.example.com/login#handoff=abc',
+        ),
+      );
+    });
+
+    it.each([401, 500])(
+      "opens the portal without one when it can't be created (%i)",
+      async (status) => {
+        const replace = stubPortal();
+        vi.stubEnv('VITE_API_URL', 'http://api.test');
+        vi.spyOn(axios, 'request').mockRejectedValue(createSampleError(status));
+        saveSession(createSampleSession('demo'));
+
+        await openFromHeader();
+
+        await waitFor(() =>
+          expect(replace).toHaveBeenCalledExactlyOnceWith(
+            'https://demo.example.com/login',
+          ),
+        );
+      },
+    );
   });
 
   it('stays signed in when the page is opened again', async () => {

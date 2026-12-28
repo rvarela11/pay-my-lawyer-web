@@ -5,19 +5,18 @@ import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PATHS } from '@/routes/paths.ts';
 import { getSession } from '@/session/session.ts';
 import { getPortalUrl } from '@/utils/getPortalUrl.ts';
+import { openPortal } from '@/utils/openPortal.ts';
 
 // Opens the firm's portal, or stands in for it when this version of the site has none.
 export const Portal = () => {
   const session = getSession();
   const subdomain = session?.subdomain;
-  const portalUrl = subdomain ? getPortalUrl(subdomain) : null;
 
   useEffect(() => {
-    if (portalUrl) {
-      // Replaced, so Back doesn't land here and open the portal again.
-      window.location.replace(portalUrl);
+    if (subdomain) {
+      void openPortal(subdomain);
     }
-  }, [portalUrl]);
+  }, [subdomain]);
 
   if (!session) {
     return <Navigate replace to={PATHS.signIn} />;
@@ -27,7 +26,7 @@ export const Portal = () => {
     return <Navigate replace to={PATHS.createAccountSetup} />;
   }
 
-  if (portalUrl) {
+  if (getPortalUrl(subdomain)) {
     return null;
   }
 
