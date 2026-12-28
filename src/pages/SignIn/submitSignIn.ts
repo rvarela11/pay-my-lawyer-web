@@ -1,4 +1,4 @@
-import { callApi } from '@/api/callApi.ts';
+import { apiClient } from '@/api/apiClient.ts';
 import { createSampleError } from '@/mocks/createSampleError.ts';
 import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { wait } from '@/mocks/wait.ts';
@@ -28,7 +28,7 @@ export const submitSignIn = async (values: SignInValues): Promise<Session> => {
     return getSampleSession(values.email);
   }
 
-  return callApi({
+  return apiClient.post({
     body: values,
     path: '/api/auth/sign-in',
     schema: sessionSchema,

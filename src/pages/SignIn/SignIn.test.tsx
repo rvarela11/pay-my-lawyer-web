@@ -149,8 +149,8 @@ describe('SignIn', () => {
     });
 
     it('sends the email and password, then goes to account setup', async () => {
-      const post = vi
-        .spyOn(axios, 'post')
+      const request = vi
+        .spyOn(axios, 'request')
         .mockResolvedValue({ data: createSampleSession() });
 
       await signIn(renderPage(), ' lawyer@example.com ');
@@ -158,15 +158,17 @@ describe('SignIn', () => {
       expect(
         await screen.findByRole('heading', { name: 'Account setup' }),
       ).toBeInTheDocument();
-      expect(post).toHaveBeenCalledExactlyOnceWith(
-        '/api/auth/sign-in',
-        { email: 'lawyer@example.com', password: 'password1' },
-        { baseURL: API_URL, headers: {} },
-      );
+      expect(request).toHaveBeenCalledExactlyOnceWith({
+        baseURL: API_URL,
+        data: { email: 'lawyer@example.com', password: 'password1' },
+        headers: {},
+        method: 'POST',
+        url: '/api/auth/sign-in',
+      });
     });
 
     it('says when the email or password is wrong', async () => {
-      vi.spyOn(axios, 'post').mockRejectedValue(createSampleError(401));
+      vi.spyOn(axios, 'request').mockRejectedValue(createSampleError(401));
 
       await signIn(renderPage(), 'lawyer@example.com');
 
@@ -176,7 +178,7 @@ describe('SignIn', () => {
     });
 
     it("shows the general error when the API can't be reached", async () => {
-      vi.spyOn(axios, 'post').mockRejectedValue(
+      vi.spyOn(axios, 'request').mockRejectedValue(
         new AxiosError('Network Error'),
       );
 

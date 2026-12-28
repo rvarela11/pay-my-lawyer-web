@@ -32,7 +32,7 @@ Verify changes with `npx tsc -b && npm run lint && npm test -- --run && npm run 
 
 ## Calling the API
 
-- Every request goes through `callApi` (`src/api/callApi.ts`). It returns the answer, checked with a Zod schema, or throws. For an error answer it's an `AxiosError` with the `status` (`isAxiosError(error) && error.status === 401`).
+- Every request goes through `apiClient` (`src/api/apiClient.ts`): `apiClient.get` or `apiClient.post`. Add another method there when a page first needs it. Each returns the answer, checked with a Zod schema, or throws. For an error answer it's an `AxiosError` with the `status` (`isAxiosError(error) && error.status === 401`).
 - Never log an `AxiosError` whole: it holds the request, with the password or token in it.
 - Pass `withToken: true` only for endpoints that need a sign-in. A 401 then signs the user out, and the page decides where to go next.
 - Without `VITE_API_URL`, a page's submit function returns sample data and throws the same errors with `createSampleError(status)`.
