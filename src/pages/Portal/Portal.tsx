@@ -4,9 +4,9 @@ import { Navigate } from 'react-router';
 import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PATHS } from '@/routes/paths.ts';
 import { getSession } from '@/session/session.ts';
-import { getPortalUrl } from './getPortalUrl.ts';
+import { getPortalUrl } from '@/utils/getPortalUrl.ts';
 
-// Everything that opens a portal comes through here, so one place decides where it is.
+// Opens the firm's portal, or stands in for it when this version of the site has none.
 export const Portal = () => {
   const session = getSession();
   const subdomain = session?.subdomain;

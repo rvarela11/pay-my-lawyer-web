@@ -92,6 +92,32 @@ describe('staying signed in', () => {
     expect(screen.getByText(/the portal for demo\./)).toBeInTheDocument();
   });
 
+  it("goes straight to the firm's address, with the button loading until the page is left", async () => {
+    const assign = vi.fn();
+    vi.stubEnv('VITE_PORTAL_URL', 'https://{subdomain}.example.com/login');
+    vi.stubGlobal('location', { assign });
+    const { router, user } = renderApp(PATHS.signIn);
+    const button = screen.getByRole('button', { name: 'Sign in' });
+
+    await user.type(screen.getByLabelText('Email'), 'demo@example.com');
+    await user.type(screen.getByLabelText('Password'), 'password1');
+    await user.click(button);
+
+    await waitFor(
+      () =>
+        expect(assign).toHaveBeenCalledExactlyOnceWith(
+          'https://demo.example.com/login',
+        ),
+      { timeout: 3000 },
+    );
+    expect(router.state.location.pathname).toBe(PATHS.signIn);
+    expect(button).toBeDisabled();
+
+    window.dispatchEvent(new Event('pagehide'));
+
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+
   it("opens the firm's own address when there is one", async () => {
     const replace = vi.fn();
     vi.stubEnv('VITE_PORTAL_URL', 'https://{subdomain}.example.com/login');
