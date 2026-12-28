@@ -165,7 +165,7 @@ describe('SignIn', () => {
             email: 'lawyer@example.com',
             password: 'password1',
           }),
-          headers: { 'Content-Type': 'application/json' },
+          headers: new Headers({ 'Content-Type': 'application/json' }),
           method: 'POST',
         },
       );

@@ -3,6 +3,7 @@ import { Alert, Button, Link, Stack, TextField } from '@mui/material';
 import { useEffect, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate } from 'react-router';
+import { ApiError } from '@/api/ApiError.ts';
 import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PasswordField } from '@/components/PasswordField/PasswordField.tsx';
 import { PATHS } from '@/routes/paths.ts';
@@ -41,26 +42,23 @@ export const SignIn = () => {
 
   const handleSignIn = async (values: SignInValues) => {
     try {
-      const { session, status } = await submitSignIn(values);
+      const session = await submitSignIn(values);
+      const { subdomain } = session;
+      const portalUrl = subdomain && getPortalUrl(subdomain);
 
-      if (session) {
-        saveSession(session);
+      saveSession(session);
 
-        const { subdomain } = session;
-        const portalUrl = subdomain && getPortalUrl(subdomain);
-
-        if (portalUrl) {
-          await leaveTo(portalUrl);
-        } else {
-          await navigate(subdomain ? PATHS.portal : PATHS.createAccountSetup);
-        }
-      } else if (status === 401) {
-        setError('root.serverError', { message: WRONG_CREDENTIALS_MESSAGE });
+      if (portalUrl) {
+        await leaveTo(portalUrl);
       } else {
-        setError('root.serverError', { message: SERVER_ERROR_MESSAGE });
+        await navigate(subdomain ? PATHS.portal : PATHS.createAccountSetup);
       }
-    } catch {
-      setError('root.serverError', { message: SERVER_ERROR_MESSAGE });
+    } catch (error) {
+      const isWrong = error instanceof ApiError && error.status === 401;
+
+      setError('root.serverError', {
+        message: isWrong ? WRONG_CREDENTIALS_MESSAGE : SERVER_ERROR_MESSAGE,
+      });
     }
   };
 

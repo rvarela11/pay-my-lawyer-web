@@ -1,4 +1,0 @@
-{
-  "serverError": { "body": { "message": "Internal error" }, "status": 500 },
-  "wrong": { "body": { "message": "Wrong email or password" }, "status": 401 }
-}

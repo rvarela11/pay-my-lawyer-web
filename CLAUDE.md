@@ -30,6 +30,12 @@ Verify changes with `npx tsc -b && npm run lint && npm test -- --run && npm run 
 - The build copies `index.html` to `404.html` as the SPA fallback, so real routes return HTTP 404 on GitHub Pages.
 - Path constants live in `src/routes/paths.ts` (`PATHS`).
 
+## Calling the API
+
+- Every request goes through `callApi` (`src/api/callApi.ts`). It returns the answer, checked with a Zod schema, or throws an `ApiError` with the `status`.
+- Pass `withToken: true` only for endpoints that need a sign-in. A 401 then signs the user out, and the page decides where to go next.
+- Without `VITE_API_URL`, a page's submit function returns sample data and throws the same `ApiError`s.
+
 ## Components
 
 - Module-level constants that never change (fixed numbers and strings, data objects, `as const` maps) use `CONSTANT_CASE`: `PATHS`, `NAV_ITEMS`, `TRAVEL_MS`. Values built at runtime (`theme`, `router`) and anything inside a function stay camelCase. This follows the Google TypeScript Style Guide.
