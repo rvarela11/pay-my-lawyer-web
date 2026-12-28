@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { App } from '../App.tsx';
-import { RequireSession } from '../components/RequireSession/RequireSession.tsx';
+import { SetupGuard } from '../components/SetupGuard/SetupGuard.tsx';
 import { About } from '../pages/About.tsx';
 import { Contact } from '../pages/Contact.tsx';
 import { CreateAccount } from '../pages/CreateAccount/CreateAccount.tsx';
@@ -9,6 +9,7 @@ import { ErrorPage } from '../pages/ErrorPage.tsx';
 import { ForgotPassword } from '../pages/ForgotPassword/ForgotPassword.tsx';
 import { Home } from '../pages/Home/Home.tsx';
 import { NotFound } from '../pages/NotFound.tsx';
+import { Portal } from '../pages/Portal/Portal.tsx';
 import { Privacy } from '../pages/Privacy.tsx';
 import { ResetPassword } from '../pages/ResetPassword/ResetPassword.tsx';
 import { SignIn } from '../pages/SignIn/SignIn.tsx';
@@ -27,8 +28,9 @@ export const router = createBrowserRouter(
         { path: PATHS.aboutUs, element: <About /> },
         { path: PATHS.contactUs, element: <Contact /> },
         { path: PATHS.createAccount, element: <CreateAccount /> },
-        { children: [CREATE_ACCOUNT_SETUP_ROUTE], element: <RequireSession /> },
+        { children: [CREATE_ACCOUNT_SETUP_ROUTE], element: <SetupGuard /> },
         { path: PATHS.forgotPassword, element: <ForgotPassword /> },
+        { path: PATHS.portal, element: <Portal /> },
         { path: PATHS.resetPassword, element: <ResetPassword /> },
         { path: PATHS.signIn, element: <SignIn /> },
         { path: PATHS.signInVerify, element: <SignInVerify /> },

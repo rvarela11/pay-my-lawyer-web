@@ -9,10 +9,11 @@ export type PortalAddressCheckResponse = {
 
 export const CHECK_DELAY_MS = 800;
 
-// Names the sample data treats as taken. admin, pay and www are kept for our own use, and answer like any
+// Names the sample data treats as taken. admin, demo, pay and www are kept for our own use, and answer like any
 // taken name, so nobody learns which ones those are.
 export const TAKEN_PORTAL_ADDRESSES: ReadonlySet<string> = new Set([
   'admin',
+  'demo',
   'pay',
   'taken',
   'www',

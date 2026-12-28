@@ -77,6 +77,7 @@ All meta, Open Graph and JSON-LD tags are static in `index.html` (link-preview c
 4. Remove the `noindex` meta tag.
 5. `robots.txt`: allow all and add a `Sitemap:` line; add `sitemap.xml`.
 6. Point `paymylawyer.cc` DNS at GitHub Pages, set the custom domain in the repo's Pages settings, and enable Enforce HTTPS. Deploys use Actions, so no `CNAME` file is needed.
+7. Set `VITE_PORTAL_URL=https://{subdomain}.paymylawyer.cc/login` for the live build only, once the portal accepts a sign-in from the website (rvarela11/pay-my-lawyer-api#49). Before that, people would have to sign in twice.
 
 ## Rules
 

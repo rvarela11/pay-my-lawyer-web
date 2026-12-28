@@ -20,7 +20,7 @@ import { Logo } from '../Logo/Logo.tsx';
 import { MobileMenu } from './MobileMenu/MobileMenu.tsx';
 
 export const Header = () => {
-  const { isSignedIn, signOut } = useSession();
+  const { hasPortal, isSignedIn, signOut } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const theme = useTheme();
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
@@ -78,9 +78,21 @@ export const Header = () => {
               useFlexGap
             >
               {isSignedIn ? (
-                <Button onClick={signOut} variant='outlined'>
-                  Sign out
-                </Button>
+                <>
+                  {hasPortal && (
+                    <Button
+                      color='secondary'
+                      component={NavLink}
+                      to={PATHS.portal}
+                      variant='contained'
+                    >
+                      Go to your portal
+                    </Button>
+                  )}
+                  <Button onClick={signOut} variant='outlined'>
+                    Sign out
+                  </Button>
+                </>
               ) : (
                 <>
                   <Button

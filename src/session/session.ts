@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const sessionSchema = z.object({
   expiresAt: z.iso.datetime(),
+  // The name in the firm's portal address, or null until setup is finished.
+  subdomain: z.string().min(1).nullable(),
   token: z.string().min(1),
 });
 
@@ -32,6 +34,9 @@ export const getSession = () => {
 
   return data && Date.parse(data.expiresAt) > Date.now() ? data : null;
 };
+
+// Someone still in setup has no portal yet.
+export const hasPortal = () => Boolean(getSession()?.subdomain);
 
 // Only decides what the website shows. The API checks the token itself.
 export const isSignedIn = () => getSession() !== null;

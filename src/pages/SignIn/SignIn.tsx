@@ -43,7 +43,9 @@ export const SignIn = () => {
 
       if (session) {
         saveSession(session);
-        await navigate(PATHS.createAccountSetup);
+        await navigate(
+          session.subdomain ? PATHS.portal : PATHS.createAccountSetup,
+        );
       } else if (status === 401) {
         setError('root.serverError', { message: WRONG_CREDENTIALS_MESSAGE });
       } else {
