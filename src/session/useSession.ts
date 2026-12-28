@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router';
 import { PATHS } from '@/routes/paths.ts';
-import { clearSession, isSignedIn, subscribeToSession } from './session.ts';
+import {
+  clearSession,
+  hasPortal,
+  isSignedIn,
+  subscribeToSession,
+} from './session.ts';
 
 export const useSession = () => {
   const navigate = useNavigate();
@@ -15,6 +20,7 @@ export const useSession = () => {
   };
 
   return {
+    hasPortal: useSyncExternalStore(subscribeToSession, hasPortal),
     isSignedIn: useSyncExternalStore(subscribeToSession, isSignedIn),
     signOut,
   };

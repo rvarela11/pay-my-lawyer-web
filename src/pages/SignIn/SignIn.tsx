@@ -7,6 +7,8 @@ import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PasswordField } from '@/components/PasswordField/PasswordField.tsx';
 import { PATHS } from '@/routes/paths.ts';
 import { saveSession } from '@/session/session.ts';
+import { getPortalUrl } from '@/utils/getPortalUrl.ts';
+import { leaveTo } from '@/utils/leaveTo.ts';
 import { FIELDS } from './fields.ts';
 import styles from './SignIn.module.css';
 import { submitSignIn } from './submitSignIn.ts';
@@ -43,7 +45,15 @@ export const SignIn = () => {
 
       if (session) {
         saveSession(session);
-        await navigate(PATHS.createAccountSetup);
+
+        const { subdomain } = session;
+        const portalUrl = subdomain && getPortalUrl(subdomain);
+
+        if (portalUrl) {
+          await leaveTo(portalUrl);
+        } else {
+          await navigate(subdomain ? PATHS.portal : PATHS.createAccountSetup);
+        }
       } else if (status === 401) {
         setError('root.serverError', { message: WRONG_CREDENTIALS_MESSAGE });
       } else {

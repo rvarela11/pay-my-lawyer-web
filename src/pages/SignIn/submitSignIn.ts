@@ -11,6 +11,8 @@ export const DELAY_MS = 800;
 
 const getSampleResponse = (email: string): SignInResponse => {
   switch (toLowerCase(email)) {
+    case 'demo@example.com':
+      return { session: createSampleSession('demo'), status: 200 };
     case 'wrong@example.com':
       return responses.wrong;
     case 'error@example.com':

@@ -22,7 +22,7 @@ type Props = {
 };
 
 export const MobileMenu = ({ onClose, open }: Props) => {
-  const { isSignedIn, signOut } = useSession();
+  const { hasPortal, isSignedIn, signOut } = useSession();
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   const handleSignOut = async () => {
@@ -75,14 +75,29 @@ export const MobileMenu = ({ onClose, open }: Props) => {
         <Container className={styles.actions}>
           <Stack spacing={1.5} useFlexGap>
             {isSignedIn ? (
-              <Button
-                fullWidth
-                onClick={handleSignOut}
-                size='large'
-                variant='outlined'
-              >
-                Sign out
-              </Button>
+              <>
+                {hasPortal && (
+                  <Button
+                    color='secondary'
+                    component={NavLink}
+                    fullWidth
+                    onClick={onClose}
+                    size='large'
+                    to={PATHS.portal}
+                    variant='contained'
+                  >
+                    Go to your portal
+                  </Button>
+                )}
+                <Button
+                  fullWidth
+                  onClick={handleSignOut}
+                  size='large'
+                  variant='outlined'
+                >
+                  Sign out
+                </Button>
+              </>
             ) : (
               <>
                 <Button

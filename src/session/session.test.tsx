@@ -3,9 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@/App.tsx';
-import { RequireSession } from '@/components/RequireSession/RequireSession.tsx';
+import { SetupGuard } from '@/components/SetupGuard/SetupGuard.tsx';
 import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { CreateAccount } from '@/pages/CreateAccount/CreateAccount.tsx';
+import { Portal } from '@/pages/Portal/Portal.tsx';
 import { SignIn } from '@/pages/SignIn/SignIn.tsx';
 import { PATHS } from '@/routes/paths.ts';
 import { saveSession } from './session.ts';
@@ -19,6 +20,7 @@ const renderApp = (path: string) => {
         children: [
           { element: <h1>Home</h1>, path: PATHS.home },
           { element: <CreateAccount />, path: PATHS.createAccount },
+          { element: <Portal />, path: PATHS.portal },
           { element: <SignIn />, path: PATHS.signIn },
           {
             children: [
@@ -32,7 +34,7 @@ const renderApp = (path: string) => {
                 path: PATHS.createAccountSetup,
               },
             ],
-            element: <RequireSession />,
+            element: <SetupGuard />,
           },
         ],
         element: <App />,
@@ -52,6 +54,8 @@ const findHeading = (name: string) =>
 describe('staying signed in', () => {
   afterEach(() => {
     sessionStorage.clear();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -72,6 +76,85 @@ describe('staying signed in', () => {
     expect(
       screen.queryByRole('link', { name: 'Sign in' }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Go to your portal' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens the portal after signing in to a firm that has one', async () => {
+    const { user } = renderApp(PATHS.signIn);
+
+    await user.type(screen.getByLabelText('Email'), 'demo@example.com');
+    await user.type(screen.getByLabelText('Password'), 'password1');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await findHeading('Your portal')).toBeInTheDocument();
+    expect(screen.getByText(/the portal for demo\./)).toBeInTheDocument();
+  });
+
+  it("goes straight to the firm's address, with the button still loading", async () => {
+    const replace = vi.fn();
+    vi.stubEnv('VITE_PORTAL_URL', 'https://{subdomain}.example.com/login');
+    vi.stubGlobal('location', { replace });
+    const { router, user } = renderApp(PATHS.signIn);
+    const button = screen.getByRole('button', { name: 'Sign in' });
+
+    await user.type(screen.getByLabelText('Email'), 'demo@example.com');
+    await user.type(screen.getByLabelText('Password'), 'password1');
+    await user.click(button);
+
+    await waitFor(
+      () =>
+        expect(replace).toHaveBeenCalledExactlyOnceWith(
+          'https://demo.example.com/login',
+        ),
+      { timeout: 3000 },
+    );
+    expect(router.state.location.pathname).toBe(PATHS.signIn);
+    expect(button).toBeDisabled();
+  });
+
+  it("opens the firm's own address when there is one", async () => {
+    const replace = vi.fn();
+    vi.stubEnv('VITE_PORTAL_URL', 'https://{subdomain}.example.com/login');
+    vi.stubGlobal('location', { replace });
+    saveSession(createSampleSession('demo'));
+    renderApp(PATHS.portal);
+
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledExactlyOnceWith(
+        'https://demo.example.com/login',
+      ),
+    );
+  });
+
+  it('sends setup to the portal when the firm has one', async () => {
+    saveSession(createSampleSession('demo'));
+    renderApp(PATHS.setupBusiness);
+
+    expect(await findHeading('Your portal')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['Sign in when nobody is signed in', null, 'Sign in'],
+    ['setup without one', createSampleSession(), 'Account setup'],
+  ])('sends the portal page to %s', async (_, session, heading) => {
+    if (session) {
+      saveSession(session);
+    }
+
+    renderApp(PATHS.portal);
+
+    expect(await findHeading(heading)).toBeInTheDocument();
+  });
+
+  it('links to the portal from the header', async () => {
+    saveSession(createSampleSession('demo'));
+    const { user } = renderApp(PATHS.home);
+
+    await user.click(screen.getByRole('link', { name: 'Go to your portal' }));
+
+    expect(await findHeading('Your portal')).toBeInTheDocument();
   });
 
   it('stays signed in when the page is opened again', async () => {
@@ -85,7 +168,11 @@ describe('staying signed in', () => {
     ['nobody is signed in', null],
     [
       'the session has expired',
-      JSON.stringify({ expiresAt: '2026-01-01T00:00:00.000Z', token: 'old' }),
+      JSON.stringify({
+        expiresAt: '2026-01-01T00:00:00.000Z',
+        subdomain: null,
+        token: 'old',
+      }),
     ],
     ["what's stored isn't a session", '{"token":'],
   ])('sends setup to Sign in when %s', async (_, stored) => {
