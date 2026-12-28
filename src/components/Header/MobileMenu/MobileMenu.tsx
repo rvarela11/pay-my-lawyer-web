@@ -11,6 +11,7 @@ import {
 import { NavLink } from 'react-router';
 import { Container } from '@/components/Container/Container.tsx';
 import { Logo } from '@/components/Logo/Logo.tsx';
+import { PortalButton } from '@/components/PortalButton/PortalButton.tsx';
 import { NAV_ITEMS } from '@/routes/nav.ts';
 import { PATHS } from '@/routes/paths.ts';
 import { useSession } from '@/session/useSession.ts';
@@ -77,17 +78,7 @@ export const MobileMenu = ({ onClose, open }: Props) => {
             {isSignedIn ? (
               <>
                 {hasPortal && (
-                  <Button
-                    color='secondary'
-                    component={NavLink}
-                    fullWidth
-                    onClick={onClose}
-                    size='large'
-                    to={PATHS.portal}
-                    variant='contained'
-                  >
-                    Go to your portal
-                  </Button>
+                  <PortalButton fullWidth onNavigate={onClose} size='large' />
                 )}
                 <Button
                   fullWidth

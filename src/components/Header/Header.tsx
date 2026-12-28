@@ -17,6 +17,7 @@ import { useSession } from '@/session/useSession.ts';
 import { Container } from '../Container/Container.tsx';
 import styles from './Header.module.css';
 import { Logo } from '../Logo/Logo.tsx';
+import { PortalButton } from '../PortalButton/PortalButton.tsx';
 import { MobileMenu } from './MobileMenu/MobileMenu.tsx';
 
 export const Header = () => {
@@ -79,16 +80,7 @@ export const Header = () => {
             >
               {isSignedIn ? (
                 <>
-                  {hasPortal && (
-                    <Button
-                      color='secondary'
-                      component={NavLink}
-                      to={PATHS.portal}
-                      variant='contained'
-                    >
-                      Go to your portal
-                    </Button>
-                  )}
+                  {hasPortal && <PortalButton />}
                   <Button onClick={signOut} variant='outlined'>
                     Sign out
                   </Button>
