@@ -3,32 +3,33 @@ import { toLowerCase } from '@/utils/toLowerCase.ts';
 import responses from './responses.json';
 import type { SignInValues } from './validation.ts';
 
-export type SignInResponse = {
-  body: string;
-  status: number;
-  subdomain: string;
-};
-
 export const DELAY_MS = 800;
 
-const getLoginResponse = (email: string) => {
+const getSampleResponse = (email: string) => {
   switch (toLowerCase(email)) {
     case 'wrong@example.com':
-      return responses.login.wrong;
+      return responses.wrong;
     case 'error@example.com':
-      return responses.login.serverError;
+      return responses.serverError;
     default:
-      return responses.login.success;
+      return responses.success;
   }
 };
 
 export const submitSignIn = async (
   values: SignInValues,
-): Promise<SignInResponse> => {
-  await wait(DELAY_MS);
+): Promise<{ status: number }> => {
+  const apiUrl = import.meta.env.VITE_API_URL;
 
-  return {
-    ...getLoginResponse(values.email),
-    subdomain: responses.domain.body,
-  };
+  if (!apiUrl) {
+    await wait(DELAY_MS);
+
+    return getSampleResponse(values.email);
+  }
+
+  return fetch(`${apiUrl}/api/auth/sign-in`, {
+    body: JSON.stringify(values),
+    headers: { 'Content-Type': 'application/json' },
+    method: 'POST',
+  });
 };

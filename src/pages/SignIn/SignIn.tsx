@@ -38,13 +38,10 @@ export const SignIn = () => {
 
   const handleSignIn = async (values: SignInValues) => {
     try {
-      // The backend calls the portal address subdomain.
-      const { status, subdomain: portalAddress } = await submitSignIn(values);
+      const { status } = await submitSignIn(values);
 
       if (status === 200) {
-        await navigate(PATHS.signInVerify, {
-          state: { email: values.email, portalAddress },
-        });
+        await navigate(PATHS.createAccountSetup);
       } else if (status === 401) {
         setError('root.serverError', { message: WRONG_CREDENTIALS_MESSAGE });
       } else {
