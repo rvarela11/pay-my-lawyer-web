@@ -13,12 +13,14 @@ import { useState } from 'react';
 import { NavLink } from 'react-router';
 import { NAV_ITEMS } from '@/routes/nav.ts';
 import { PATHS } from '@/routes/paths.ts';
+import { useSession } from '@/session/useSession.ts';
 import { Container } from '../Container/Container.tsx';
 import styles from './Header.module.css';
 import { Logo } from '../Logo/Logo.tsx';
 import { MobileMenu } from './MobileMenu/MobileMenu.tsx';
 
 export const Header = () => {
+  const { isSignedIn, signOut } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const theme = useTheme();
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
@@ -75,17 +77,29 @@ export const Header = () => {
               spacing={1.5}
               useFlexGap
             >
-              <Button component={NavLink} to={PATHS.signIn} variant='outlined'>
-                Sign in
-              </Button>
-              <Button
-                color='secondary'
-                component={NavLink}
-                to={PATHS.createAccount}
-                variant='contained'
-              >
-                Create account
-              </Button>
+              {isSignedIn ? (
+                <Button onClick={signOut} variant='outlined'>
+                  Sign out
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    component={NavLink}
+                    to={PATHS.signIn}
+                    variant='outlined'
+                  >
+                    Sign in
+                  </Button>
+                  <Button
+                    color='secondary'
+                    component={NavLink}
+                    to={PATHS.createAccount}
+                    variant='contained'
+                  >
+                    Create account
+                  </Button>
+                </>
+              )}
             </Stack>
           </Stack>
 

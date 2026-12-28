@@ -1,11 +1,4 @@
 {
   "serverError": { "body": { "message": "Internal error" }, "status": 500 },
-  "success": {
-    "body": {
-      "expiresAt": "2027-01-01T17:00:00.000Z",
-      "token": "sample-token"
-    },
-    "status": 200
-  },
   "wrong": { "body": { "message": "Wrong email or password" }, "status": 401 }
 }

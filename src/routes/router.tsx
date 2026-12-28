@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { App } from '../App.tsx';
+import { RequireSession } from '../components/RequireSession/RequireSession.tsx';
 import { About } from '../pages/About.tsx';
 import { Contact } from '../pages/Contact.tsx';
 import { CreateAccount } from '../pages/CreateAccount/CreateAccount.tsx';
@@ -26,7 +27,7 @@ export const router = createBrowserRouter(
         { path: PATHS.aboutUs, element: <About /> },
         { path: PATHS.contactUs, element: <Contact /> },
         { path: PATHS.createAccount, element: <CreateAccount /> },
-        CREATE_ACCOUNT_SETUP_ROUTE,
+        { children: [CREATE_ACCOUNT_SETUP_ROUTE], element: <RequireSession /> },
         { path: PATHS.forgotPassword, element: <ForgotPassword /> },
         { path: PATHS.resetPassword, element: <ResetPassword /> },
         { path: PATHS.signIn, element: <SignIn /> },

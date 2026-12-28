@@ -13,6 +13,7 @@ import { Container } from '@/components/Container/Container.tsx';
 import { Logo } from '@/components/Logo/Logo.tsx';
 import { NAV_ITEMS } from '@/routes/nav.ts';
 import { PATHS } from '@/routes/paths.ts';
+import { useSession } from '@/session/useSession.ts';
 import styles from './MobileMenu.module.css';
 
 type Props = {
@@ -21,7 +22,13 @@ type Props = {
 };
 
 export const MobileMenu = ({ onClose, open }: Props) => {
+  const { isSignedIn, signOut } = useSession();
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+
+  const handleSignOut = async () => {
+    onClose();
+    await signOut();
+  };
 
   return (
     <Drawer
@@ -67,27 +74,40 @@ export const MobileMenu = ({ onClose, open }: Props) => {
         </Container>
         <Container className={styles.actions}>
           <Stack spacing={1.5} useFlexGap>
-            <Button
-              color='secondary'
-              component={NavLink}
-              fullWidth
-              onClick={onClose}
-              size='large'
-              to={PATHS.createAccount}
-              variant='contained'
-            >
-              Create account
-            </Button>
-            <Button
-              component={NavLink}
-              fullWidth
-              onClick={onClose}
-              size='large'
-              to={PATHS.signIn}
-              variant='outlined'
-            >
-              Sign in
-            </Button>
+            {isSignedIn ? (
+              <Button
+                fullWidth
+                onClick={handleSignOut}
+                size='large'
+                variant='outlined'
+              >
+                Sign out
+              </Button>
+            ) : (
+              <>
+                <Button
+                  color='secondary'
+                  component={NavLink}
+                  fullWidth
+                  onClick={onClose}
+                  size='large'
+                  to={PATHS.createAccount}
+                  variant='contained'
+                >
+                  Create account
+                </Button>
+                <Button
+                  component={NavLink}
+                  fullWidth
+                  onClick={onClose}
+                  size='large'
+                  to={PATHS.signIn}
+                  variant='outlined'
+                >
+                  Sign in
+                </Button>
+              </>
+            )}
           </Stack>
         </Container>
       </Stack>

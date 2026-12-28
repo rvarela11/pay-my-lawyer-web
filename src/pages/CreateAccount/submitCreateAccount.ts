@@ -1,10 +1,12 @@
+import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { wait } from '@/mocks/wait.ts';
+import type { Session } from '@/session/session.ts';
 import { toLowerCase } from '@/utils/toLowerCase.ts';
 import responses from './responses.json';
 import type { CreateAccountValues } from './validation.ts';
 
 export type CreateAccountResponse = {
-  body: string;
+  session?: Session;
   status: number;
 };
 
@@ -21,6 +23,6 @@ export const submitCreateAccount = async (
     case 'error@example.com':
       return responses.serverError;
     default:
-      return responses.success;
+      return { session: createSampleSession(), status: 200 };
   }
 };

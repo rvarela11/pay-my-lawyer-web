@@ -1,0 +1,50 @@
+import { z } from 'zod';
+
+export const sessionSchema = z.object({
+  expiresAt: z.iso.datetime(),
+  token: z.string().min(1),
+});
+
+export type Session = z.infer<typeof sessionSchema>;
+
+const STORAGE_KEY = 'pml-session';
+
+const listeners = new Set<() => void>();
+
+const notify = () => listeners.forEach((listener) => listener());
+
+const readStorage = (): unknown => {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+};
+
+export const clearSession = () => {
+  sessionStorage.removeItem(STORAGE_KEY);
+  notify();
+};
+
+// Null when signed out, expired, or when what's stored isn't a session.
+export const getSession = () => {
+  const { data } = sessionSchema.safeParse(readStorage());
+
+  return data && Date.parse(data.expiresAt) > Date.now() ? data : null;
+};
+
+// Only decides what the website shows. The API checks the token itself.
+export const isSignedIn = () => getSession() !== null;
+
+export const saveSession = (session: Session) => {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  notify();
+};
+
+export const subscribeToSession = (listener: () => void) => {
+  listeners.add(listener);
+
+  return () => {
+    listeners.delete(listener);
+  };
+};

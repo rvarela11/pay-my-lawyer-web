@@ -6,6 +6,7 @@ import { Link as RouterLink, useNavigate } from 'react-router';
 import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PasswordField } from '@/components/PasswordField/PasswordField.tsx';
 import { PATHS } from '@/routes/paths.ts';
+import { saveSession } from '@/session/session.ts';
 import { FIELDS } from './fields.ts';
 import styles from './SignIn.module.css';
 import { submitSignIn } from './submitSignIn.ts';
@@ -38,9 +39,10 @@ export const SignIn = () => {
 
   const handleSignIn = async (values: SignInValues) => {
     try {
-      const { status } = await submitSignIn(values);
+      const { session, status } = await submitSignIn(values);
 
-      if (status === 200) {
+      if (session) {
+        saveSession(session);
         await navigate(PATHS.createAccountSetup);
       } else if (status === 401) {
         setError('root.serverError', { message: WRONG_CREDENTIALS_MESSAGE });
