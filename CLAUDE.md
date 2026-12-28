@@ -30,6 +30,13 @@ Verify changes with `npx tsc -b && npm run lint && npm test -- --run && npm run 
 - The build copies `index.html` to `404.html` as the SPA fallback, so real routes return HTTP 404 on GitHub Pages.
 - Path constants live in `src/routes/paths.ts` (`PATHS`).
 
+## Calling the API
+
+- Every request goes through `apiClient` (`src/api/apiClient.ts`): `apiClient.get` or `apiClient.post`. Add another method there when a page first needs it. Each returns the answer, checked with a Zod schema, or throws. For an error answer it's an `AxiosError` with the `status` (`isAxiosError(error) && error.status === 401`).
+- Never log an `AxiosError` whole: it holds the request, with the password or token in it.
+- Pass `withToken: true` only for endpoints that need a sign-in. A 401 then signs the user out, and the page decides where to go next.
+- Without `VITE_API_URL`, a page's submit function returns sample data and throws the same errors with `createSampleError(status)`.
+
 ## Components
 
 - Module-level constants that never change (fixed numbers and strings, data objects, `as const` maps) use `CONSTANT_CASE`: `PATHS`, `NAV_ITEMS`, `TRAVEL_MS`. Values built at runtime (`theme`, `router`) and anything inside a function stay camelCase. This follows the Google TypeScript Style Guide.
@@ -38,6 +45,7 @@ Verify changes with `npx tsc -b && npm run lint && npm test -- --run && npm run 
 - Colocate types: a type lives next to the value or code it's derived from or describes (`FIELDS` with `FieldName`, `SCREEN_IDS` with `ScreenId`, a schema with its `InferType`). Props and option types stay private to their file. No catch-all `types.ts` or `utils.ts`.
 - One component per file. Never put a JSX-returning function inside a component (`const renderActions = (row) => (...)`) or a second component/JSX helper in another component's file. Make it a real component in its own file and pass it plain props and callbacks, no render-prop functions (see `components/owners/OwnersList/OwnerCard/`: `OwnerActions`, `OwnerDetail`). A child component used by only one parent gets its own folder inside that parent's folder (`components/owners/OwnersList/OwnerCard/`); helpers the children share stay at the parent's root.
 - Import across folders from `src/` with the `@/` alias (`import { PATHS } from '@/routes/paths.ts'`), set in both `vite.config.ts` (`resolve.alias`) and `tsconfig.app.json` (`paths`); change both together. Keep relative paths only for `./` and a single `../`; never climb two or more folders.
+- Never use `any`. Use `unknown` only as a last resort, for a value whose type can't be known yet (an API's answer, a caught error), and check it right away with a schema or a type guard.
 - Use type assertions (`as`) only as a last resort. First type the source (generics such as `useFormContext<Values>()`, typed hooks, type guards, `satisfies`), and if a cast is still needed, add a comment saying why. `as const` is fine. Example: the owners screens type their form with `useFormContext<UsioValues>()`, so `useWatch` and `errors` need no casts.
 - Module order: imports first (packages, then `@/…` imports, then relative paths, each sorted alphabetically, case-insensitive), then types, then constants, then functions (components and hooks included), each group alphabetical (case-insensitive). A type derived from a constant sits directly under that constant. A constant that another constant reads while the module loads comes first. Keep a comment with the declaration it describes.
 - Keep components focused on rendering. Move stateful logic (data loading, persistence, multi-step navigation, anything with its own state and effects) into custom hooks in a `hooks/` folder beside the component (`src/pages/CreateAccountSetup/hooks/useSetupProgress.ts`). DOM event handlers (`handleSubmit`, `handleClick`) stay in the component. Don't use container components.

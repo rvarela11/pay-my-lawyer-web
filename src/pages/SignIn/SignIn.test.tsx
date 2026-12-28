@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axios, { AxiosError } from 'axios';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createSampleError } from '@/mocks/createSampleError.ts';
 import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { PATHS } from '@/routes/paths.ts';
 import { SignIn } from './SignIn.tsx';
@@ -48,7 +50,7 @@ describe('SignIn', () => {
   afterEach(() => {
     sessionStorage.clear();
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -142,41 +144,31 @@ describe('SignIn', () => {
   });
 
   describe('with an API address', () => {
-    const stubApi = (fetchMock: typeof fetch) => {
+    beforeEach(() => {
       vi.stubEnv('VITE_API_URL', API_URL);
-      vi.stubGlobal('fetch', fetchMock);
-    };
+    });
 
     it('sends the email and password, then goes to account setup', async () => {
-      const fetchMock = vi
-        .fn<typeof fetch>()
-        .mockResolvedValue(Response.json(createSampleSession()));
-      stubApi(fetchMock);
+      const request = vi
+        .spyOn(axios, 'request')
+        .mockResolvedValue({ data: createSampleSession() });
 
       await signIn(renderPage(), ' lawyer@example.com ');
 
       expect(
         await screen.findByRole('heading', { name: 'Account setup' }),
       ).toBeInTheDocument();
-      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-        `${API_URL}/api/auth/sign-in`,
-        {
-          body: JSON.stringify({
-            email: 'lawyer@example.com',
-            password: 'password1',
-          }),
-          headers: { 'Content-Type': 'application/json' },
-          method: 'POST',
-        },
-      );
+      expect(request).toHaveBeenCalledExactlyOnceWith({
+        baseURL: API_URL,
+        data: { email: 'lawyer@example.com', password: 'password1' },
+        headers: {},
+        method: 'POST',
+        url: '/api/auth/sign-in',
+      });
     });
 
     it('says when the email or password is wrong', async () => {
-      stubApi(
-        vi
-          .fn<typeof fetch>()
-          .mockResolvedValue(Response.json({}, { status: 401 })),
-      );
+      vi.spyOn(axios, 'request').mockRejectedValue(createSampleError(401));
 
       await signIn(renderPage(), 'lawyer@example.com');
 
@@ -186,10 +178,8 @@ describe('SignIn', () => {
     });
 
     it("shows the general error when the API can't be reached", async () => {
-      stubApi(
-        vi
-          .fn<typeof fetch>()
-          .mockRejectedValue(new TypeError('Failed to fetch')),
+      vi.spyOn(axios, 'request').mockRejectedValue(
+        new AxiosError('Network Error'),
       );
 
       await signIn(renderPage(), 'lawyer@example.com');

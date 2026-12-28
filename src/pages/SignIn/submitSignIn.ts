@@ -1,48 +1,36 @@
+import { apiClient } from '@/api/apiClient.ts';
+import { createSampleError } from '@/mocks/createSampleError.ts';
 import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { wait } from '@/mocks/wait.ts';
 import { type Session, sessionSchema } from '@/session/session.ts';
 import { toLowerCase } from '@/utils/toLowerCase.ts';
-import responses from './responses.json';
 import type { SignInValues } from './validation.ts';
-
-type SignInResponse = { session?: Session; status: number };
 
 export const DELAY_MS = 800;
 
-const getSampleResponse = (email: string): SignInResponse => {
+const getSampleSession = (email: string) => {
   switch (toLowerCase(email)) {
     case 'demo@example.com':
-      return { session: createSampleSession('demo'), status: 200 };
+      return createSampleSession('demo');
     case 'wrong@example.com':
-      return responses.wrong;
+      throw createSampleError(401);
     case 'error@example.com':
-      return responses.serverError;
+      throw createSampleError(500);
     default:
-      return { session: createSampleSession(), status: 200 };
+      return createSampleSession();
   }
 };
 
-export const submitSignIn = async (
-  values: SignInValues,
-): Promise<SignInResponse> => {
-  const apiUrl = import.meta.env.VITE_API_URL;
-
-  if (!apiUrl) {
+export const submitSignIn = async (values: SignInValues): Promise<Session> => {
+  if (!import.meta.env.VITE_API_URL) {
     await wait(DELAY_MS);
 
-    return getSampleResponse(values.email);
+    return getSampleSession(values.email);
   }
 
-  const response = await fetch(`${apiUrl}/api/auth/sign-in`, {
-    body: JSON.stringify(values),
-    headers: { 'Content-Type': 'application/json' },
-    method: 'POST',
+  return apiClient.post({
+    body: values,
+    path: '/api/auth/sign-in',
+    schema: sessionSchema,
   });
-
-  return {
-    session: response.ok
-      ? sessionSchema.parse(await response.json())
-      : undefined,
-    status: response.status,
-  };
 };
