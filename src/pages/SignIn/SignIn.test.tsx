@@ -1,31 +1,18 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PATHS } from '@/routes/paths.ts';
-import { SignInVerify } from '../SignInVerify/SignInVerify.tsx';
 import { SignIn } from './SignIn.tsx';
 import { DELAY_MS } from './submitSignIn.ts';
 
-const RouterState = () => (
-  <output aria-label='Router state'>
-    {JSON.stringify(useLocation().state)}
-  </output>
-);
+const API_URL = 'http://api.test';
 
 const renderPage = () => {
   const router = createMemoryRouter(
     [
       { element: <SignIn />, path: PATHS.signIn },
-      {
-        element: (
-          <>
-            <SignInVerify />
-            <RouterState />
-          </>
-        ),
-        path: PATHS.signInVerify,
-      },
+      { element: <h1>Account setup</h1>, path: PATHS.createAccountSetup },
     ],
     { initialEntries: [PATHS.signIn] },
   );
@@ -58,6 +45,8 @@ describe('SignIn', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -99,7 +88,7 @@ describe('SignIn', () => {
     await signIn(fields, 'lawyer@example.com', 'abc');
 
     expect(
-      await screen.findByRole('heading', { name: 'Verify your sign-in' }),
+      await screen.findByRole('heading', { name: 'Account setup' }),
     ).toBeInTheDocument();
   });
 
@@ -150,17 +139,63 @@ describe('SignIn', () => {
     expect(screen.getByRole('alert')).toHaveFocus();
   });
 
-  it('goes to verification with only the email and portal address', async () => {
-    const fields = renderPage();
+  describe('with an API address', () => {
+    const stubApi = (fetchMock: typeof fetch) => {
+      vi.stubEnv('VITE_API_URL', API_URL);
+      vi.stubGlobal('fetch', fetchMock);
+    };
 
-    await signIn(fields, 'lawyer@example.com');
+    it('sends the email and password, then goes to account setup', async () => {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(Response.json({}));
+      stubApi(fetchMock);
 
-    expect(
-      await screen.findByRole('heading', { name: 'Verify your sign-in' }),
-    ).toBeInTheDocument();
-    expect(
-      JSON.parse(screen.getByLabelText('Router state').textContent ?? ''),
-    ).toEqual({ email: 'lawyer@example.com', portalAddress: 'demo-law' });
+      await signIn(renderPage(), ' lawyer@example.com ');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Account setup' }),
+      ).toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+        `${API_URL}/api/auth/sign-in`,
+        {
+          body: JSON.stringify({
+            email: 'lawyer@example.com',
+            password: 'password1',
+          }),
+          headers: { 'Content-Type': 'application/json' },
+          method: 'POST',
+        },
+      );
+    });
+
+    it('says when the email or password is wrong', async () => {
+      stubApi(
+        vi
+          .fn<typeof fetch>()
+          .mockResolvedValue(Response.json({}, { status: 401 })),
+      );
+
+      await signIn(renderPage(), 'lawyer@example.com');
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Wrong email or password.',
+      );
+    });
+
+    it("shows the general error when the API can't be reached", async () => {
+      stubApi(
+        vi
+          .fn<typeof fetch>()
+          .mockRejectedValue(new TypeError('Failed to fetch')),
+      );
+
+      await signIn(renderPage(), 'lawyer@example.com');
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'We could not sign you in. Try again later.',
+      );
+    });
   });
 
   it('links to Create account and Forgot password', () => {

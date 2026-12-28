@@ -1,8 +1,11 @@
 {
-  "domain": { "body": "demo-law", "status": 200 },
-  "login": {
-    "serverError": { "body": "Internal error", "status": 500 },
-    "success": { "body": "OK", "status": 200 },
-    "wrong": { "body": "Wrong email or password, please verify your credentials", "status": 401 }
-  }
+  "serverError": { "body": { "message": "Internal error" }, "status": 500 },
+  "success": {
+    "body": {
+      "expiresAt": "2027-01-01T17:00:00.000Z",
+      "token": "sample-token"
+    },
+    "status": 200
+  },
+  "wrong": { "body": { "message": "Wrong email or password" }, "status": 401 }
 }
