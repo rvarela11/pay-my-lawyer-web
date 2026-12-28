@@ -13,6 +13,7 @@ import { Link as RouterLink, useNavigate } from 'react-router';
 import { FormPage } from '@/components/FormPage/FormPage.tsx';
 import { PasswordField } from '@/components/PasswordField/PasswordField.tsx';
 import { PATHS } from '@/routes/paths.ts';
+import { saveSession } from '@/session/session.ts';
 import styles from './CreateAccount.module.css';
 import { FIELDS } from './fields.ts';
 import { submitCreateAccount } from './submitCreateAccount.ts';
@@ -46,9 +47,10 @@ export const CreateAccount = () => {
 
   const handleCreateAccount = async (values: CreateAccountValues) => {
     try {
-      const { status } = await submitCreateAccount(values);
+      const { session, status } = await submitCreateAccount(values);
 
-      if (status === 200) {
+      if (session) {
+        saveSession(session);
         await navigate(PATHS.createAccountSetup);
       } else if (status === 400) {
         setError(

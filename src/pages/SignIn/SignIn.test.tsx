@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { PATHS } from '@/routes/paths.ts';
 import { SignIn } from './SignIn.tsx';
 import { DELAY_MS } from './submitSignIn.ts';
@@ -45,6 +46,7 @@ describe('SignIn', () => {
   });
 
   afterEach(() => {
+    sessionStorage.clear();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.useRealTimers();
@@ -148,7 +150,7 @@ describe('SignIn', () => {
     it('sends the email and password, then goes to account setup', async () => {
       const fetchMock = vi
         .fn<typeof fetch>()
-        .mockResolvedValue(Response.json({}));
+        .mockResolvedValue(Response.json(createSampleSession()));
       stubApi(fetchMock);
 
       await signIn(renderPage(), ' lawyer@example.com ');

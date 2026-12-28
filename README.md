@@ -19,6 +19,8 @@ Secure payment processing for law firms, and a simple way for clients to pay the
 
 Pages use sample data unless an API address is set. Only Sign in can use the API so far.
 
+Account setup needs you to be signed in. With sample data, any email and password work on Sign in or Create account.
+
 1. Start [pay-my-lawyer-api](https://github.com/rvarela11/pay-my-lawyer-api) (it runs on port 6004)
 2. Create `.env.development.local` with `VITE_API_URL=http://localhost:6004`
 3. Restart `npm run dev`
