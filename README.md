@@ -19,7 +19,7 @@ Secure payment processing for law firms, and a simple way for clients to pay the
 
 Pages use sample data unless an API address is set. Only Sign in can use the API so far.
 
-Account setup needs you to be signed in. With sample data, any email and password work on Sign in or Create account, and `demo@example.com` opens a page that stands in for the portal. The test site on GitHub Pages works this way too.
+Account setup needs you to be signed in. With sample data, any email and password work on Sign in or Create account, and `demo@example.com` opens a page that stands in for the portal.
 
 To use an API, create `.env.development.local` with these settings, then restart `npm run dev`:
 
@@ -56,6 +56,8 @@ Name the file `.env.development.local`, not `.env.local`, which the tests also r
 
 Every pull request runs lint, tests and the build (`.github/workflows/ci.yml`).
 Pushes to `main` run the tests and deploy to GitHub Pages (`.github/workflows/deploy.yml`).
+
+On the [test site](https://rvarela11.github.io/pay-my-lawyer-web/), Sign in uses the shared dev server, so it needs a test account and its password. `demo@example.com` opens the demo portal. Create account and account setup still use sample data.
 
 ## Stack
 

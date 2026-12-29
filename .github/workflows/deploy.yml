@@ -41,6 +41,10 @@ jobs:
         run: npm test -- --run
       - name: Build
         run: npm run build
+        # The shared dev server and the demo portal, which only have made-up data. Both end up in the public site.
+        env:
+          VITE_API_URL: 'https://pml-dev-api.ysyb96rdvrvdp.us-east-2.cs.amazonlightsail.com'
+          VITE_PORTAL_URL: 'https://{subdomain}.paymylawyer.workers.dev/login'
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload artifact
