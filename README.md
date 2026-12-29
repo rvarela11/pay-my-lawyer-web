@@ -15,17 +15,32 @@ Secure payment processing for law firms, and a simple way for clients to pay the
 2. `npm install`
 3. `npm run dev` (serves at http://localhost:3000)
 
-## Using a local API
+## Using an API
 
 Pages use sample data unless an API address is set. Only Sign in can use the API so far.
 
-Account setup needs you to be signed in. With sample data, any email and password work on Sign in or Create account. `demo@example.com` has a portal, so Sign in opens a page that stands in for it. Only the live site sets `VITE_PORTAL_URL` and opens real portals.
+Account setup needs you to be signed in. With sample data, any email and password work on Sign in or Create account, and `demo@example.com` opens a page that stands in for the portal. The test site on GitHub Pages works this way too.
 
-1. Start [pay-my-lawyer-api](https://github.com/rvarela11/pay-my-lawyer-api) (it runs on port 6004)
-2. Create `.env.development.local` with `VITE_API_URL=http://localhost:6004`
-3. Restart `npm run dev`
+To use an API, create `.env.development.local` with these settings, then restart `npm run dev`:
 
-Use that file name, not `.env.local`, which the tests also read. To go back to sample data, delete it. Anything named `VITE_` ends up in the public site, so never put a secret in one.
+```
+VITE_API_URL=<the API's address>
+VITE_PORTAL_URL=http://{subdomain}.localhost:4200/login
+```
+
+| API                                             | `VITE_API_URL`                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| The shared dev server, so you don't run the API | The address in the [pay-my-lawyer-api](https://github.com/rvarela11/pay-my-lawyer-api) README, under "Shared dev server" |
+| Your own, when you're changing the API too      | `http://localhost:6004`                                                                                                  |
+
+`VITE_PORTAL_URL` opens the real portal after signing in. Keep `{subdomain}` as it is: the site replaces it with the firm's name. Run [pay-my-lawyer-portal-legacy](https://github.com/rvarela11/pay-my-lawyer-portal-legacy) with the same API. Without this setting, you get the stand-in page.
+
+| Account              | After signing in                                    |
+| -------------------- | --------------------------------------------------- |
+| `demo@example.com`   | Opens the portal of a made-up firm                  |
+| `lawyer@example.com` | Goes to account setup, because it has no portal yet |
+
+Name the file `.env.development.local`, not `.env.local`, which the tests also read. To go back to sample data, delete it. Anything named `VITE_` ends up in the public site, so never put a secret in one.
 
 ## Scripts
 
