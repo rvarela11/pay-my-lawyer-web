@@ -17,14 +17,14 @@ const notify = () => listeners.forEach((listener) => listener());
 
 const readStorage = (): unknown => {
   try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
   } catch {
     return null;
   }
 };
 
 export const clearSession = () => {
-  sessionStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(STORAGE_KEY);
   notify();
 };
 
@@ -42,14 +42,17 @@ export const hasPortal = () => Boolean(getSession()?.subdomain);
 export const isSignedIn = () => getSession() !== null;
 
 export const saveSession = (session: Session) => {
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   notify();
 };
 
 export const subscribeToSession = (listener: () => void) => {
   listeners.add(listener);
+  // Fires when another tab signs in or out, never for this tab's own changes.
+  window.addEventListener('storage', listener);
 
   return () => {
     listeners.delete(listener);
+    window.removeEventListener('storage', listener);
   };
 };

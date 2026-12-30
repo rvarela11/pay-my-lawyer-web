@@ -48,7 +48,7 @@ describe('SignIn', () => {
   });
 
   afterEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     vi.useRealTimers();

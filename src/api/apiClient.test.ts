@@ -18,7 +18,7 @@ describe('apiClient', () => {
   });
 
   afterEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
