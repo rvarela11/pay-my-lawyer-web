@@ -10,8 +10,9 @@ import { createSampleSession } from '@/mocks/createSampleSession.ts';
 import { CreateAccount } from '@/pages/CreateAccount/CreateAccount.tsx';
 import { Portal } from '@/pages/Portal/Portal.tsx';
 import { SignIn } from '@/pages/SignIn/SignIn.tsx';
+import { SignOut } from '@/pages/SignOut.tsx';
 import { PATHS } from '@/routes/paths.ts';
-import { saveSession } from './session.ts';
+import { isSignedIn, saveSession } from './session.ts';
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 
@@ -24,6 +25,7 @@ const renderApp = (path: string) => {
           { element: <CreateAccount />, path: PATHS.createAccount },
           { element: <Portal />, path: PATHS.portal },
           { element: <SignIn />, path: PATHS.signIn },
+          { element: <SignOut />, path: PATHS.signOut },
           {
             children: [
               {
@@ -121,6 +123,25 @@ describe('staying signed in', () => {
     );
     expect(router.state.location.pathname).toBe(PATHS.signIn);
     expect(button).toBeDisabled();
+  });
+
+  it.each([
+    ['someone with a portal', createSampleSession('demo')],
+    ['someone who is not signed in', null],
+  ])('the sign-out address shows Sign in to %s', async (_, session) => {
+    if (session) {
+      saveSession(session);
+    }
+
+    const { router } = renderApp(PATHS.signOut);
+
+    expect(await findHeading('Sign in')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Go to your portal' }),
+    ).not.toBeInTheDocument();
+    expect(isSignedIn()).toBe(false);
+    expect(router.state.historyAction).toBe('REPLACE');
   });
 
   it("opens the firm's own address when there is one", async () => {
