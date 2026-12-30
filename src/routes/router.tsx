@@ -14,6 +14,7 @@ import { Privacy } from '../pages/Privacy.tsx';
 import { ResetPassword } from '../pages/ResetPassword/ResetPassword.tsx';
 import { SignIn } from '../pages/SignIn/SignIn.tsx';
 import { SignInVerify } from '../pages/SignInVerify/SignInVerify.tsx';
+import { SignOut } from '../pages/SignOut.tsx';
 import { Terms } from '../pages/Terms.tsx';
 import { PATHS } from './paths.ts';
 
@@ -34,6 +35,7 @@ export const router = createBrowserRouter(
         { path: PATHS.resetPassword, element: <ResetPassword /> },
         { path: PATHS.signIn, element: <SignIn /> },
         { path: PATHS.signInVerify, element: <SignInVerify /> },
+        { path: PATHS.signOut, element: <SignOut /> },
         { path: PATHS.terms, element: <Terms /> },
         { path: PATHS.privacy, element: <Privacy /> },
         { path: '*', element: <NotFound /> },

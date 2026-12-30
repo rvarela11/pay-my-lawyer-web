@@ -17,5 +17,6 @@ export const PATHS = {
   setupReview: '/create-account/setup/review',
   signIn: '/sign-in',
   signInVerify: '/sign-in/verify',
+  signOut: '/sign-out',
   terms: '/terms',
 } as const;
