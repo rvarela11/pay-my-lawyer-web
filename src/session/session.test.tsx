@@ -362,6 +362,63 @@ describe('staying signed in', () => {
     expect(await findHeading('Sign in')).toBeInTheDocument();
   });
 
+  describe('telling the API', () => {
+    const signOutFromHeader = async () => {
+      const { user } = renderApp(PATHS.home);
+      await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    };
+
+    const openSignOutAddress = () => {
+      renderApp(PATHS.signOut);
+    };
+
+    it.each([
+      ['the header', signOutFromHeader],
+      ['the sign-out address', openSignOutAddress],
+    ])('ends the sign-in from %s', async (_, signOut) => {
+      vi.stubEnv('VITE_API_URL', 'http://api.test');
+      const request = vi
+        .spyOn(axios, 'request')
+        .mockResolvedValue({ data: '' });
+      saveSession(createSampleSession('demo'));
+
+      await signOut();
+
+      expect(await findHeading('Sign in')).toBeInTheDocument();
+      expect(request).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          headers: { Authorization: 'Bearer sample-token' },
+          method: 'POST',
+          url: '/api/auth/sign-out',
+        }),
+      );
+    });
+
+    it.each([
+      ["doesn't answer", () => new Promise<never>(() => {})],
+      ['fails', () => Promise.reject(createSampleError(500))],
+    ])('still signs out here when the API %s', async (_, answer) => {
+      vi.stubEnv('VITE_API_URL', 'http://api.test');
+      vi.spyOn(axios, 'request').mockImplementation(answer);
+      saveSession(createSampleSession('demo'));
+
+      await signOutFromHeader();
+
+      expect(await findHeading('Sign in')).toBeInTheDocument();
+      await waitFor(() => expect(isSignedIn()).toBe(false));
+    });
+
+    it('sends nothing when nobody is signed in', async () => {
+      vi.stubEnv('VITE_API_URL', 'http://api.test');
+      const request = vi.spyOn(axios, 'request');
+
+      openSignOutAddress();
+
+      expect(await findHeading('Sign in')).toBeInTheDocument();
+      expect(request).not.toHaveBeenCalled();
+    });
+  });
+
   it('signs out from the mobile menu', async () => {
     saveSession(createSampleSession());
     const { user } = renderApp(PATHS.home);
