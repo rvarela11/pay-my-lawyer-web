@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios from 'axios';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -15,6 +15,17 @@ import { PATHS } from '@/routes/paths.ts';
 import { isSignedIn, saveSession } from './session.ts';
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+
+// The browser saves it first, then tells the other tabs.
+const changeInAnotherTab = (stored: string | null) => {
+  if (stored) {
+    localStorage.setItem('pml-session', stored);
+  } else {
+    localStorage.removeItem('pml-session');
+  }
+
+  window.dispatchEvent(new StorageEvent('storage', { key: 'pml-session' }));
+};
 
 const renderApp = (path: string) => {
   const router = createMemoryRouter(
@@ -65,7 +76,7 @@ const findHeading = (name: string) =>
 
 describe('staying signed in', () => {
   afterEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
@@ -272,6 +283,24 @@ describe('staying signed in', () => {
     );
   });
 
+  it('follows another tab signing in and out', () => {
+    renderApp(PATHS.home);
+
+    act(() => {
+      changeInAnotherTab(JSON.stringify(createSampleSession('demo')));
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Go to your portal' }),
+    ).toBeInTheDocument();
+
+    act(() => {
+      changeInAnotherTab(null);
+    });
+
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
   it('stays signed in when the page is opened again', async () => {
     saveSession(createSampleSession());
     renderApp(PATHS.setupBusiness);
@@ -292,7 +321,7 @@ describe('staying signed in', () => {
     ["what's stored isn't a session", '{"token":'],
   ])('sends setup to Sign in when %s', async (_, stored) => {
     if (stored) {
-      sessionStorage.setItem('pml-session', stored);
+      localStorage.setItem('pml-session', stored);
     }
 
     renderApp(PATHS.setupBusiness);
