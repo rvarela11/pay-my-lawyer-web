@@ -5,7 +5,7 @@ import { clearSession, isSignedIn } from './session.ts';
 // The API answers with an empty body.
 const signOutSchema = z.literal('');
 
-const tellApi = async () => {
+const requestSignOut = async () => {
   try {
     await apiClient.post({
       path: '/api/auth/sign-out',
@@ -21,7 +21,7 @@ const tellApi = async () => {
 export const endSession = () => {
   if (import.meta.env.VITE_API_URL && isSignedIn()) {
     // Not awaited, so a slow API doesn't hold up signing out. It reads the token before the next line clears it.
-    void tellApi();
+    void requestSignOut();
   }
 
   clearSession();
